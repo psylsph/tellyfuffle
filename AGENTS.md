@@ -150,7 +150,7 @@ Match the most popular answer. During `question` the TV shows who has answered, 
 One answer per category, all starting with the drawn letter. Settings (default first): 3, 1 or 5 rounds; 10, 3 or 5 minutes.
 
 - **Scoring, per category:** unique 2; shared by two or more teams 1 each; blank or rejected 0. Highest total wins; ties are joint winners.
-- **Letters:** none repeats within a game. Redraw only before the clock starts. `letters.txt` leaves out J, Q, U, V, X and Z.
+- **Letters:** none repeats within a game. Redraw only before the clock starts. `letters.txt` leaves out J, Q, U, V, X, Y and Z.
 - **Checking:** ignore case, accents, punctuation and a leading the/a/an. The first word must start with the letter; for categories marked `[first or last word]`, the last word may instead. Wrong letters are rejected automatically, but the captain can restore them. Whether an answer is real is for the room to decide.
 - **Duplicates** merge automatically only on an exact normalised match. Near matches (one typo apart, 4+ characters) are marked **Same?** and never merged automatically: Martin and Marvin are different names.
 - **Review:** the captain can go back and change anything until the round is confirmed. Points reach the totals only on confirming, and only once.

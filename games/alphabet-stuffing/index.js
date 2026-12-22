@@ -21,7 +21,7 @@ Country
 Animal
 Book character [first or last word]
 Item of food`);
-const DEFAULT_LETTERS = [...'ABCDEFGHIKLMNOPRSTWY'];
+const DEFAULT_LETTERS = [...'ABCDEFGHIKLMNOPRSTW'];
 
 function readList(file, parse, fallback) {
   try {

@@ -154,7 +154,7 @@ The first team to the target (5, 8 or 12 pies) without the Sprout wins. If two t
 
 After the last letter (1, 3 or 5 letters), the highest total wins; ties are joint winners.
 
-**Editing categories and letters:** `games/alphabet-stuffing/categories.txt` lists the categories in order, one per line (add `[first or last word]` after a name to allow either word). `games/alphabet-stuffing/letters.txt` lists the letters that can be drawn; J, Q, U, V, X and Z are left out by default. Both files are read at the start of each game. A letter isn't drawn twice in one game.
+**Editing categories and letters:** `games/alphabet-stuffing/categories.txt` lists the categories in order, one per line (add `[first or last word]` after a name to allow either word). `games/alphabet-stuffing/letters.txt` lists the letters that can be drawn; J, Q, U, V, X, Y and Z are left out by default. Both files are read at the start of each game. A letter isn't drawn twice in one game.
 
 ## How The Naughty List works
 

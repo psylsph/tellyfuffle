@@ -48,7 +48,7 @@ Name a food you only eat at Christmas.
 What could you use for a snowman's nose if you had no carrot?
 Name something people make a New Year's resolution about.
 Name a present grown-ups pretend to love.
-Name something people decorate at Christmas besides the tree.
+Name something you'd see on a Christmas card.
 
 ## Food and home
 Name something you'd find at the back of a kitchen drawer.
@@ -86,15 +86,15 @@ What's the first thing people do when they wake up?
 Name a reason to be late for school.
 What do grown-ups always say to children?
 Name something you'd take to a desert island.
-What do people do while waiting for a bus?
+Name something that's always late.
 Name a job you'd love to do for one day.
 What's the worst thing to forget on holiday?
-Name a reason to ring a friend.
+What's the best excuse for not doing your homework?
 What's the best thing about being a grown-up?
 Name something people collect.
-What do people shout at the telly?
+What do people always lose just before leaving the house?
 Name something that's always too loud.
-What makes a good teacher?
+Which school subject would you ban?
 Name a hobby you can do sitting down.
 What do people do on a rainy Sunday?
 Name something you need to do before going to bed.
@@ -102,7 +102,7 @@ Name something you can do with your eyes closed.
 Name something people are scared of.
 What's the most useful thing in a school bag?
 Name a superpower you'd want for a week.
-What would you do with a free afternoon?
+What's the best day of the week?
 
 ## Animals and nature
 Name an animal that would be a terrible babysitter.
@@ -111,7 +111,7 @@ Name a sound you'd hear on a farm.
 Which animal would be the worst at hide and seek?
 Name an animal you'd see at the seaside.
 Which animal has the best tail?
-Name an animal that's bigger than a sheep.
+Which animal would you least like to find in your bath?
 What would a cat buy with a million pounds?
 Name a bird you'd see in the garden.
 Which animal would make the best school teacher?
@@ -119,13 +119,13 @@ Name something you'd find in a rock pool.
 What would a dog want for its birthday?
 Name a creepy-crawly.
 Which animal would be the best at football?
-Name an animal that would be good at maths.
+What's the most annoying insect?
 Name a type of weather everyone moans about.
 
 ## Places, things and fun
 Name something you'd buy in a gift shop.
 Name a famous London landmark.
-What's the best thing about a theme park?
+Name something people queue for.
 Name something you'd see at a football match.
 Which sport would be the funniest to watch on ice?
 Name something you'd pack for a camping trip.
@@ -143,7 +143,7 @@ Name something that's always sticky.
 Name a fairy tale character.
 Name something you'd see in a castle.
 What's the best colour for a car?
-Name something that's round.
+What's the best number from one to ten?
 Name a magic trick.
 What's the best thing to find in your coat pocket?
 Name a thing that bounces.

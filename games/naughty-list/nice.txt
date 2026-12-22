@@ -5,7 +5,7 @@
 # Content limits: nothing about non-consensual acts, abuse, self-harm, eating or weight,
 # serious crime, or protected characteristics.
 
-# ---- From the specification
+# ---- Christmas classics
 re-wrapped a present and given it to someone else
 peeked at a present before Christmas Day
 pretended to love a present I didn't like
@@ -13,7 +13,7 @@ eaten chocolate before breakfast on Christmas morning
 opened more than one advent calendar door in a day
 fed a sprout to the dog
 hidden a sprout under something on my plate
-fallen asleep before the pudding arrived
+blamed a bad smell on the dog
 blamed someone else for eating the last mince pie
 forgotten to buy someone a present
 bought a present on Christmas Eve
@@ -28,7 +28,7 @@ cheated at a board game at Christmas
 stormed off during a family game
 sung the wrong words to a carol and carried on
 hidden in the loo to avoid the washing up
-eaten so much I had to undo a button
+said I'd washed my hands when I hadn't
 eaten Christmas leftovers for breakfast
 left the decorations up well into January
 written a thank-you message for a present I couldn't remember
@@ -37,10 +37,10 @@ swapped a cracker prize with someone when they weren't looking
 stayed awake trying to hear Father Christmas
 used a gift bag that still had someone else's name on it
 
-# ---- New
+# ---- More mischief
 pretended to be asleep to get out of helping with the dinner
 taken the chocolates off the tree and left the empty wrappers hanging
-peeled back the corner of a present and stuck it down again
+started a snowball fight and then run away
 given a pet a better present than a person
 given a present back to the person who gave it to me
 hidden the remote so I could choose what we watched
@@ -54,16 +54,16 @@ sung a Christmas song so loudly someone asked me to stop
 put the star on top of the tree when it wasn't my turn
 opened a present that was meant for someone else
 kept a present I'd bought for someone else because I liked it too much
-said "it's exactly what I wanted" when it really wasn't
+practised my surprised face before opening a present
 counted my presents to check I had as many as everyone else
 wrapped a present in newspaper because the paper ran out
-used half a roll of sticky tape on one present
+copied someone's answer in a Christmas quiz
 hidden a present so well I couldn't find it on Christmas Day
 found a present I'd forgotten to give last year
 got stuck halfway into a Christmas jumper
 worn a Christmas jumper back to front all day without noticing
 pulled a cracker on my own
-kept my paper hat on all day
+sent a Christmas card only because they sent me one first
 laughed at a cracker joke before I'd finished reading it out
 told the same cracker joke every single year
 mouthed the answer to someone during charades
@@ -75,7 +75,7 @@ brought a snowball indoors and thrown it
 hidden the last of the Christmas chocolates for myself
 picked all the best ones out of the tin of chocolates
 put an empty wrapper back in the chocolate tin
-drunk the milk that was left out for Father Christmas
+got out a horrible present because the person who gave it was visiting
 written a letter to Father Christmas that was mostly complaints
 watched the same Christmas film three times in one week
 cried at a Christmas advert on the telly
