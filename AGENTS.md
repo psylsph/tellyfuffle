@@ -89,13 +89,14 @@ export default {
 
 - `viewFor` is the privacy boundary. Hiding something in the page isn't enough: it must not be in the payload.
 - Games can't use the action names the hub handles itself: see `HUB_ACTIONS` in `hub/room.js`.
-- `bots.turn` returns `null` or `{ key, remainingMs, maxTokens, messages, parse, submit }`: see either `bot.js`.
+- `bots.turn` returns `null` or `{ key, remainingMs, limitMs, maxTokens, messages, parse, submit }`: see either `bot.js`.
 - Teams and names carry over between games; scores don't.
 
 ### Phones and typing
 
 - Drafts are sent as the user types (300 ms debounce), so an unlocked answer still counts when time runs out. Drafts must **never** trigger a broadcast.
 - A state update must **never** clear, rebuild or unfocus a text box someone is typing in. Refreshing or reconnecting restores what was typed.
+- Timers are unlimited by default in every game. A round ends when every connected team has answered, when the captain taps the **Finish … Now** button (always visible, not inside Captain Tools), or when an optional timer runs out.
 - Send remaining milliseconds, not a clock time, because phone clocks differ.
 - Answers are limited to 40 characters.
 - On becoming visible again, a phone reopens its stream if it closed.
@@ -114,7 +115,7 @@ export default {
 
 `lobby → question → check → scores → question … → winner → lobby`
 
-Match the most popular answer. During `question` the TV shows who has answered, never what. Settings (default first): target 8, 5 or 12 pies; 60, 30 or 90 seconds, or off.
+Match the most popular answer. During `question` the TV shows who has answered, never what. Settings (default first): target 8, 5 or 12 pies; unlimited, 30, 60 or 90 seconds.
 
 **Scoring, in this order**
 1. Ignore blanks. A blank wins nothing and is never the odd one out.
@@ -147,10 +148,10 @@ Match the most popular answer. During `question` the TV shows who has answered, 
 
 `lobby → letter → answering → review → scores → letter … → winner → lobby`
 
-One answer per category, all starting with the drawn letter. Settings (default first): 3, 1 or 5 rounds; 10, 3 or 5 minutes.
+One answer per category, all starting with the drawn letter. Settings (default first): 3, 1 or 5 rounds; unlimited, 3, 5 or 10 minutes.
 
 - **Scoring, per category:** unique 2; shared by two or more teams 1 each; blank or rejected 0. Highest total wins; ties are joint winners.
-- **Letters:** none repeats within a game. Redraw only before the clock starts. `letters.txt` leaves out J, Q, U, V, X, Y and Z.
+- **Letters:** none repeats within a game. Redraw only before the round starts. `letters.txt` leaves out J, Q, U, V, X, Y and Z.
 - **Checking:** ignore case, accents, punctuation and a leading the/a/an. The first word must start with the letter; for categories marked `[first or last word]`, the last word may instead. Wrong letters are rejected automatically, but the captain can restore them. Whether an answer is real is for the room to decide.
 - **Duplicates** merge automatically only on an exact normalised match. Near matches (one typo apart, 4+ characters) are marked **Same?** and never merged automatically: Martin and Marvin are different names.
 - **Review:** the captain can go back and change anything until the round is confirmed. Points reach the totals only on confirming, and only once.
@@ -160,7 +161,7 @@ One answer per category, all starting with the drawn letter. Settings (default f
 
 `lobby → notice (Nice with Noisy Yes) or consent (Naughty) → statement → result → statement … → end`
 
-A secret "I have never…" with one person per phone, for 2 to 12 people. No points and no winner. Settings (default first): 20, 10 or unlimited statements; 20 or 40 seconds, or off; Noisy Yes off or on. The answer buttons always say **Yes, I Have** and **No, Never** in full, because a plain yes or no is ambiguous.
+A secret "I have never…" with one person per phone, for 2 to 12 people. No points and no winner. Settings (default first): 20, 10 or unlimited statements; unlimited, 20 or 40 seconds; Noisy Yes off or on. The answer buttons always say **Yes, I Have** and **No, Never** in full, because a plain yes or no is ambiguous.
 
 ### Privacy: hard requirements
 
@@ -238,7 +239,7 @@ Loaded only from the folder named by `ADULT_CONTENT_DIR` (its `naughty.txt`). Wi
 - Every prompt starts with the same fixed text, and only the last message changes. This lets the model server reuse its prompt cache (measured: about 0.5 s instead of 15 to 50 s on a busy 35B model). Keep it that way when editing prompts.
 - Check every reply ourselves. Invalid output is retried once, then the team submits a blank.
 - Requests run one at a time, are cancelled when the phase ends, and a late reply is never used for a later question.
-- An answer shows as locked in after a random 5 to 20 seconds, or when the reply arrives if later. A slow or broken model must never hold up a game: give up 1.5 seconds before the timer ends, or after 60 seconds with no timer.
+- An answer shows as locked in after a random 5 to 20 seconds, or when the reply arrives if later. A slow or broken model must never hold up a game: give up 1.5 seconds before the timer ends, or with no timer after 60 seconds (a turn can set its own `limitMs`: Alphabet Stuffing allows 180).
 
 ## Look and sound
 

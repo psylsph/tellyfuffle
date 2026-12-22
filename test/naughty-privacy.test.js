@@ -221,6 +221,7 @@ test('privacy: individual answers are gone once a statement closes, and never re
 
 test('totals: changed answers, passes, no answers and a dropped phone', async () => {
   const s = setup({ players: 7 });
+  s.act(0, 'settings', { seconds: 20 });
   s.act(0, 'start');
   answer(s, 0, 'yes');
   answer(s, 1, 'no');
@@ -787,8 +788,7 @@ test('Noisy Yes: only the Yes phones get the signal, a changed answer counts as 
   answer(s, 5, 'no');
   // 6 never answers
   assert.ok(s.act(0, 'squeal').error, 'not while the statement is open');
-  s.clock.t += 20_000;
-  s.room.game.tick();
+  assert.equal(s.act(0, 'close'), true);
   await s.flush();
   assert.deepEqual(squealers(s), [], 'nothing until the captain presses');
   const strip = (g) => { const c = structuredClone(g); delete c.squeal; return c; };

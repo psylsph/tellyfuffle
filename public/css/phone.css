@@ -93,6 +93,7 @@ details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
 .pie-row { display: inline-flex; gap: 4px; }
 
 .captain-menu { margin-top: 26px; }
+.captain-menu .btn.finish { width: 100%; margin-bottom: 14px; }
 .captain-tools { border-top: 3px dashed rgba(var(--ink-rgb), .3); padding-top: 4px; }
 .captain-tools .btn { width: 100%; margin: 6px 0; }
 

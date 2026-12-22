@@ -137,7 +137,7 @@ When the server restarts, open TV and phone pages reload themselves, so they alw
 
 ## How a round works
 
-1. The TV shows a question. Each team types an answer on their phone and taps **Lock It In**. Answers can be changed until time runs out, and an answer that isn't locked in still counts.
+1. The TV shows a question. Each team types an answer on their phone and taps **Lock It In**. Answers can be changed until the question closes, and an answer that isn't locked in still counts. It closes when every connected team has locked in, when the captain taps **Finish Question Now**, or when time runs out if the captain set a limit in the lobby (30, 60 or 90 seconds; unlimited by default).
 2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "twenty-one" and "21", or "Santa" and "Father Christmas", as the same). The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
 3. The captain taps **Serve The Pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
 4. If exactly one team is on its own, it takes the Sprout. A Sprout holder who gives the top answer two questions running eats the Sprout and gets rid of it.
@@ -147,8 +147,8 @@ The first team to the target (5, 8 or 12 pies) without the Sprout wins. If two t
 
 ## How Alphabet Stuffing works
 
-1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** before starting the clock, then taps **Start The Clock** (3, 5 or 10 minutes, set in the lobby; 10 by default). The letter ends early as soon as every connected team is done.
-2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm Done** when finished (tap again to keep writing). The round ends when time runs out or every connected team is done. The TV only shows who is done, never answers.
+1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** first, then taps **Start The Round**. There's no time limit unless the captain sets one in the lobby (3, 5 or 10 minutes).
+2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm Done** when finished (tap again to keep writing). The round ends when every connected team is done, when the captain taps **Finish Round Now**, or when time runs out if there's a limit. The TV only shows who is done, never answers.
 3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same As …**) or **Pull Apart**, and go **Back** to earlier categories.
 4. **Scores.** The captain taps **Confirm Scores**: only then are the round's points added. Unique answer 2, shared answer 1 each, blank or rejected 0.
 
@@ -158,8 +158,8 @@ After the last letter (1, 3 or 5 letters), the highest total wins; ties are join
 
 ## How The Naughty List works
 
-1. **Lobby.** The captain picks **Length** (10, 20 or unlimited statements) and **Time** (20 s, 40 s or off). Needs 2 people, one per phone (totals only show once 4 have answered); with fewer, the captain can **Force Play Anyway**, for example alone to read through the statements, which then aren't marked as used. AI teams don't play, since made-up answers would spoil the totals.
-2. **Statement.** The TV shows "I have never…", a countdown and "5 of 7 answered", never *who*. Phones show **Yes, I Have**, **No, Never** and **Pass**; after tapping, just "Answer In", with **Change Answer**. It closes when everyone has answered or time runs out. The captain can **Skip** (no result is shown) or **Close It Now**.
+1. **Lobby.** The captain picks **Length** (10, 20 or unlimited statements) and **Time** (unlimited by default, 20 s or 40 s). Needs 2 people, one per phone (totals only show once 4 have answered); with fewer, the captain can **Force Play Anyway**, for example alone to read through the statements, which then aren't marked as used. AI teams don't play, since made-up answers would spoil the totals.
+2. **Statement.** The TV shows "I have never…", a countdown if there's a time limit, and "5 of 7 answered", never *who*. Phones show **Yes, I Have**, **No, Never** and **Pass**; after tapping, just "Answer In", with **Change Answer**. It closes when everyone has answered or time runs out. The captain can **Skip** (no result is shown) or **Finish Statement Now**.
 3. **Result.** Yes and No totals as two bars. If fewer than 4 people said yes or no, it says "Too few answers to keep it secret" instead. Passes are never counted or mentioned.
 4. **End.** Guiltiest secret, Purest hearts, Room divider and the Naughty List meter, all built from the totals.
 

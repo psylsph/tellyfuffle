@@ -227,7 +227,7 @@ function lobbyScreen(state, api) {
       s.teams.some((t) => t.bot) ? h('p', { class: 'small' }, "AI teams don't play this one: made-up answers would spoil the totals.") : null,
       extra ? adult.phone.version(s, api, ui) : null,
       seg('Length', 'length', [10, 20, 0], (v) => (v ? String(v) : 'Unlimited')),
-      seg('Time Per Statement', 'seconds', [20, 40, 0], (v) => (v ? `${v}s` : 'Off')),
+      seg('Time Per Statement', 'seconds', [0, 20, 40], (v) => (v ? `${v}s` : 'Unlimited')),
       seg('Noisy Yes', 'noisy', [false, true], (v) => (v ? 'On 📣' : 'Off')),
       start,
       removeTeams(s, api));
@@ -377,13 +377,21 @@ function endScreen(state, api) {
 
 const tools = h('details', { class: 'captain-tools' }, h('summary', null, 'Captain Tools'));
 
+/** The captain can always end the round early, e.g. when there's no time limit. */
+function finishButton(g, api) {
+  return button('Finish Statement Now', busy(async () => {
+    const waiting = g.of - g.answered;
+    if (waiting > 0 && !confirm(`Still waiting for ${waiting} ${waiting === 1 ? 'person' : 'people'}. Finish anyway?`)) return;
+    await api.action('close');
+  }), 'finish');
+}
+
 function captainMenu(state, api) {
   const g = state.game;
   if (!state.you?.captain || g.phase === 'lobby') return null;
   const items = [];
   const hide = adult && g.adult ? adult.phone.hide(g, api, ui) : null;
   if (g.phase === 'statement') {
-    items.push(button('Close It Now', busy(() => api.action('close')), 'ghost'));
     items.push(button('Skip This One', busy(() => api.action('skip')), 'ghost'));
   }
   if (g.phase === 'result') items.push(button('Next Statement', busy(() => api.action('next')), 'ghost'));
@@ -394,7 +402,7 @@ function captainMenu(state, api) {
   }
   items.push(removeTeams(state, api));
   tools.replaceChildren(tools.firstChild, ...items.filter(Boolean));
-  return h('div', null, hide, tools);
+  return h('div', null, g.phase === 'statement' ? finishButton(g, api) : null, hide, tools);
 }
 
 const SCREENS = {

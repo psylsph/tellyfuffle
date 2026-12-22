@@ -14,7 +14,7 @@
 import { sentence } from './statements.js';
 
 export const LENGTHS = [10, 20, 0]; // 0 = unlimited
-export const SECONDS = [20, 40, 0]; // 0 = off
+export const SECONDS = [0, 20, 40]; // 0 = unlimited
 export const MIN_SECRET = 4; // fewer answers than this and totals would give people away
 const CHOICES = new Set(['yes', 'no', 'pass']);
 
@@ -72,7 +72,7 @@ export function createGame(ctx, saved, source) {
       version: 'nice', // never remembered between games
       noisy: false, // Noisy Yes: never remembered either
       length: LENGTHS.includes(saved?.settings?.length) ? saved.settings.length : 20,
-      seconds: SECONDS.includes(saved?.settings?.seconds) ? saved.settings.seconds : 20,
+      seconds: SECONDS.includes(saved?.settings?.seconds) ? saved.settings.seconds : 0,
     },
     version: 'nice', // the version being played
     noisy: false, // is Noisy Yes on for this game? Fixed when it starts

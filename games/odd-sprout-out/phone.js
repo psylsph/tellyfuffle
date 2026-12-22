@@ -153,7 +153,7 @@ function lobbyScreen(state, api) {
         themePicker(s, api),
         aiLobbyButtons(s, api),
         seg('Mince Pies To Win', 'target', [5, 8, 12], String),
-        seg('Time To Answer', 'answerTime', [30, 60, 90, 0], (v) => (v ? `${v}s` : 'Off')),
+        seg('Time To Answer', 'answerTime', [0, 30, 60, 90], (v) => (v ? `${v}s` : 'Unlimited')),
         seg('Questions', 'christmas', [false, true], (v) => (v ? 'Christmas Only 🎄' : 'All')),
       ];
       if (s.resume) {
@@ -225,9 +225,9 @@ function questionScreen(state, api) {
   function sendDraft() {
     clearTimeout(draftTimer);
     draftTimer = null;
-    if (input.value === sentText) return;
+    if (input.value === sentText) return undefined;
     sentText = input.value;
-    api.action('draft', { text: input.value, quiet: true });
+    return api.action('draft', { text: input.value, quiet: true });
   }
   input.addEventListener('input', () => {
     counter.textContent = `${[...input.value].length}/${MAX_ANSWER}`;
@@ -263,8 +263,8 @@ function questionScreen(state, api) {
     lockBtn.classList.toggle('primary', !locked);
     lockBtn.classList.toggle('done', locked);
     note.textContent = locked
-      ? 'Locked in. You can still change it until time is up.'
-      : 'Unlocked answers still count when time runs out.';
+      ? 'Locked in. You can still change it until the question closes.'
+      : 'Unlocked answers still count when the question closes.';
     counter.textContent = `${[...input.value].length}/${MAX_ANSWER}`;
   }
 
@@ -298,6 +298,7 @@ function questionScreen(state, api) {
         paint();
       }
     },
+    flush: sendDraft,
     destroy() {
       clearInterval(clockTimer);
       if (draftTimer) sendDraft();
@@ -425,12 +426,22 @@ function winnerScreen(state, api) {
 
 // ---- captain menu ---------------------------------------------------------------------------------
 
+/** The captain can always end the round early, e.g. when there's no time limit. */
+function finishButton(state, api) {
+  const g = state.game;
+  return button('Finish Question Now', busy(async () => {
+    const waiting = state.teams.filter((t) => t.connected && g.players?.includes(t.id) && !g.lockedIn?.includes(t.id)).length;
+    if (waiting > 0 && !confirm(`Still waiting for ${waiting} ${waiting === 1 ? 'team' : 'teams'}. Finish anyway?`)) return;
+    await screen?.flush?.(); // the captain's own last few letters
+    await api.action('close');
+  }), 'finish');
+}
+
 function captainMenu(state, api) {
   const g = state.game;
   if (!state.you?.captain || g.phase === 'lobby') return [];
   const items = [];
   if (g.phase === 'question') {
-    items.push(button('Close Answers Now', busy(() => api.action('close')), 'ghost'));
     items.push(button('Skip Question', busy(async () => {
       if (confirm('Skip this question? Nobody scores.')) await api.action('skip');
     }), 'ghost'));
@@ -441,7 +452,7 @@ function captainMenu(state, api) {
     }), 'danger'));
   }
   items.push(teamList(state, api));
-  return [fill(keptDetails('tools', 'Captain Tools', 'captain-tools'), items)];
+  return [g.phase === 'question' ? finishButton(state, api) : null, fill(keptDetails('tools', 'Captain Tools', 'captain-tools'), items)];
 }
 
 const SCREENS = {

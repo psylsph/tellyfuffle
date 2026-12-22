@@ -5,7 +5,7 @@ import { isBlank } from '../shared/text.js';
 import { answerKey, startsWithLetter, nearMatch } from './checking.js';
 
 export const ROUNDS = [1, 3, 5];
-export const MINUTES = [3, 5, 10];
+export const MINUTES = [0, 3, 5, 10]; // 0 = unlimited
 export const MAX_ANSWER = 40;
 
 /**
@@ -76,7 +76,7 @@ export function createGame(ctx, saved, config) {
   function freshState() {
     return {
       phase: 'lobby',
-      settings: { rounds: 3, minutes: 10 },
+      settings: { rounds: 3, minutes: 0 },
       round: 0,
       letter: null,
       usedLetters: [],
@@ -157,7 +157,7 @@ export function createGame(ctx, saved, config) {
   function startClock() {
     s.usedLetters.push(s.letter);
     s.phase = 'answering';
-    s.deadline = ctx.now() + s.settings.minutes * 60_000;
+    s.deadline = s.settings.minutes ? ctx.now() + s.settings.minutes * 60_000 : null;
     armTimer();
   }
 
@@ -279,7 +279,7 @@ export function createGame(ctx, saved, config) {
       case 'start': r = start(); break;
       case 'advance': r = advance(); break;
       case 'redraw':
-        if (s.phase !== 'letter') return { error: 'The clock has started: too late to redraw.' };
+        if (s.phase !== 'letter') return { error: 'The round has started: too late to redraw.' };
         s.letter = drawLetter([s.letter]);
         break;
       case 'startClock':

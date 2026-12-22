@@ -4,7 +4,7 @@
 import { groupAnswers, groupLabel } from './matching.js';
 
 export const TARGETS = [5, 8, 12];
-export const ANSWER_TIMES = [30, 60, 90, 0]; // 0 = off
+export const ANSWER_TIMES = [0, 30, 60, 90]; // 0 = unlimited
 export const MAX_ANSWER = 40;
 
 /**
@@ -96,7 +96,7 @@ export function createGame(ctx, saved, deck) {
   function freshState() {
     return {
       phase: 'lobby',
-      settings: { target: 8, answerTime: 60, christmas: false },
+      settings: { target: 8, answerTime: 0, christmas: false },
       scores: {},
       sprout: null,
       streak: 0,

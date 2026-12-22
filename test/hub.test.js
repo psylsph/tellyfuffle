@@ -125,7 +125,7 @@ test('TV may advance, stop the game and switch Christmas mode, nothing else', ()
   const st = room.game.viewFor('tv').settings;
   assert.equal(st.christmas, true);
   assert.equal(st.target, 8, 'TV cannot change the target');
-  assert.equal(st.answerTime, 60, 'TV cannot change the timer');
+  assert.equal(st.answerTime, 0, 'TV cannot change the timer');
   assert.ok(room.action('tv', 'serve').error);
   assert.ok(room.action('tv', 'removeTeam', { teamId: 'x' }).error);
   assert.equal(room.action('tv', 'advance'), true);

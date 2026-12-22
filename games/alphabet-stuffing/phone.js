@@ -132,7 +132,7 @@ function lobbyScreen(state, api) {
         themePicker(s, api),
         aiLobbyButtons(s, api),
         seg('Letters', 'rounds', [1, 3, 5], String),
-        seg('Time Per Letter', 'minutes', [3, 5, 10], (v) => `${v} min`),
+        seg('Time Per Letter', 'minutes', [0, 3, 5, 10], (v) => (v ? `${v} min` : 'Unlimited')),
         s.resume ? h('div', { class: 'resume' },
           h('p', null, `A game from earlier can be resumed${s.resume.gameName ? ` (${s.resume.gameName})` : ''}: ${s.resume.teams.join(', ')}.`),
           button('↺ Resume Last Game', busy(() => api.action('resume')), 'primary'),
@@ -157,10 +157,12 @@ function letterScreen(state, api) {
         s.you?.captain
           ? [
             button('↻ Redraw Letter', busy(() => api.action('redraw')), 'ghost'),
-            button('Start The Clock', busy(() => api.action('startClock')), 'big primary'),
+            button('Start The Round', busy(() => api.action('startClock')), 'big primary'),
           ]
           : h('p', { class: 'big-msg wait' }, 'Get ready…'),
-        h('p', { class: 'small' }, `You'll have ${g.settings.minutes} minutes for ${g.categories.length} categories.`));
+        h('p', { class: 'small' }, g.settings.minutes
+          ? `You'll have ${g.settings.minutes} minutes for ${g.categories.length} categories.`
+          : `${g.categories.length} categories, and no time limit.`));
     },
   };
 }
@@ -222,9 +224,9 @@ function answeringScreen(state, api) {
     clearTimeout(draftTimer);
     draftTimer = null;
     const now = JSON.stringify(values());
-    if (now === sent) return;
+    if (now === sent) return undefined;
     sent = now;
-    api.action('draft', { answers: values(), quiet: true });
+    return api.action('draft', { answers: values(), quiet: true });
   }
   function queueDraft() {
     clearTimeout(draftTimer);
@@ -260,7 +262,7 @@ function answeringScreen(state, api) {
   const clockTimer = setInterval(paintClock, 250);
   function paintClock() {
     const secs = secondsLeft(deadline);
-    if (secs == null) { clock.textContent = ''; return; }
+    if (secs == null) { clock.textContent = 'No Time Limit'; return; }
     clock.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
     clock.classList.toggle('urgent', secs <= 15);
   }
@@ -284,6 +286,7 @@ function answeringScreen(state, api) {
       const n = (s.game.done ?? []).length;
       others.textContent = `${n} of ${(s.game.players ?? []).length} teams done.`;
     },
+    flush: sendDraft,
     destroy() {
       clearInterval(clockTimer);
       if (draftTimer) sendDraft();
@@ -411,11 +414,21 @@ function winnerScreen(state, api) {
 
 const tools = h('details', { class: 'captain-tools' }, h('summary', null, 'Captain Tools'));
 
+/** The captain can always end the round early, e.g. when there's no time limit. */
+function finishButton(state, api) {
+  const g = state.game;
+  return button('Finish Round Now', busy(async () => {
+    const waiting = state.teams.filter((t) => t.connected && g.players?.includes(t.id) && !g.done?.includes(t.id)).length;
+    if (waiting > 0 && !confirm(`Still waiting for ${waiting} ${waiting === 1 ? 'team' : 'teams'}. Finish anyway?`)) return;
+    await screen?.flush?.(); // the captain's own last few letters
+    await api.action('close');
+  }), 'finish');
+}
+
 function captainMenu(state, api) {
   const g = state.game;
   if (!state.you?.captain || g.phase === 'lobby') return null;
   const items = [];
-  if (g.phase === 'answering') items.push(button('Stop The Clock Now', busy(() => api.action('close')), 'ghost'));
   if (g.phase !== 'winner') {
     items.push(button('End The Game', busy(async () => {
       if (confirm('End the game now? Confirmed points count; the leaders win.')) await api.action('end');
@@ -423,7 +436,7 @@ function captainMenu(state, api) {
   }
   items.push(removeTeams(state, api));
   tools.replaceChildren(tools.firstChild, ...items.filter(Boolean));
-  return tools;
+  return [g.phase === 'answering' ? finishButton(state, api) : null, tools];
 }
 
 const SCREENS = {

@@ -63,6 +63,7 @@ export function turn(g) {
   return {
     key: `${g.round}:${letter}`,
     remainingMs: g.remainingMs ?? null,
+    limitMs: 180_000, // with no time limit: twelve answers take a slow model a while
     maxTokens: 384,
     messages: [
       {

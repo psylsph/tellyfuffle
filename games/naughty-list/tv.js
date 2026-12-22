@@ -130,7 +130,7 @@ function lobby(state, api) {
       api.sound.ready ? '🔊 Sound Is On' : '🔊 Sound On: Tap Anywhere To Start'));
   }
   const len = g.settings.length ? `${g.settings.length} statements` : 'Unlimited statements';
-  const secs = g.settings.seconds ? `${g.settings.seconds} seconds each` : 'no timer';
+  const secs = g.settings.seconds ? `${g.settings.seconds} seconds each` : 'no time limit';
   return h('div', { class: 'lobby' },
     h('div', { class: 'join-card' },
       h('p', { class: 'step' }, 'Scan To Join'),

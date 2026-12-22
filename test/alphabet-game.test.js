@@ -113,9 +113,9 @@ test('a reconnecting phone gets its drafts back, and Done can be undone', async 
 
 test('time running out ends answering and keeps drafts', () => {
   const { room, clock, toks } = setup();
-  assert.equal(room.game.viewFor('tv').settings.minutes, 10, '10 minutes by default');
+  assert.equal(room.game.viewFor('tv').settings.minutes, 0, 'unlimited by default');
   assert.ok(room.action(toks[0], 'settings', { minutes: 2 }), 'old value ignored');
-  assert.equal(room.game.viewFor('tv').settings.minutes, 10);
+  assert.equal(room.game.viewFor('tv').settings.minutes, 0);
   room.action(toks[0], 'settings', { minutes: 3 });
   room.action(toks[0], 'start');
   room.action(toks[0], 'startClock');

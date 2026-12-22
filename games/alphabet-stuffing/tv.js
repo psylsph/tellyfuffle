@@ -161,7 +161,7 @@ function lobby(state, api) {
       h('p', { class: 'status' }, need
         ? `Waiting for ${need} more team${need === 1 ? '' : 's'}`
         : captain ? `${captain.name} (captain) starts the game` : 'Ready when you are'),
-      h('p', { class: 'settings' }, `${g.settings.rounds} letter${g.settings.rounds === 1 ? '' : 's'} · ${g.settings.minutes} minutes each`,
+      h('p', { class: 'settings' }, `${g.settings.rounds} letter${g.settings.rounds === 1 ? '' : 's'} · ${g.settings.minutes ? `${g.settings.minutes} minutes each` : 'no time limit'}`,
         state.games?.length > 1 ? ' · tap a game above, or the captain picks on their phone' : ''),
       h('div', { class: 'controls' }, controls)));
 }
@@ -172,7 +172,7 @@ function letterView(state) {
     h('div', { class: 'letter-side' },
       h('p', { class: 'kicker' }, 'Your Letter Is'),
       letterTile(g.letter, 'huge'),
-      h('p', { class: 'hint' }, 'The captain can redraw it, then starts the clock.')),
+      h('p', { class: 'hint' }, 'The captain can redraw it, then starts the round.')),
     h('div', { class: 'cats-side' }, h('p', { class: 'kicker' }, 'Categories'), categoryList(g)));
 }
 
@@ -183,7 +183,9 @@ function answering(state) {
   return h('div', { class: 'letter-view' },
     h('div', { class: 'letter-side' },
       letterTile(g.letter, 'huge'),
-      h('div', { class: 'countdown', role: 'timer' }, h('span', { class: 'secs' }, fmtClock(g.remainingMs))),
+      g.remainingMs != null
+        ? h('div', { class: 'countdown', role: 'timer' }, h('span', { class: 'secs' }, fmtClock(g.remainingMs)))
+        : h('div', { class: 'countdown off' }, h('span', { class: 'unit' }, 'No Time Limit')),
       h('p', { class: 'answered' }, `${done} of ${total} done`)),
     h('div', { class: 'cats-side' }, h('p', { class: 'kicker' }, `Everything Starting With ${g.letter}`), categoryList(g)));
 }

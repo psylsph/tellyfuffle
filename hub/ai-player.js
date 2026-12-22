@@ -4,7 +4,7 @@
 //
 // Timing: the request starts as soon as the question appears; the answer is submitted after a
 // random 5 to 20 seconds (or when the reply arrives, if later). A team gives up and submits a
-// blank shortly before the timer ends, or after 60 seconds with no timer. A reply for an earlier
+// blank shortly before the timer ends, or after 60 seconds (or the turn's own limitMs) with no timer. A reply for an earlier
 // question is never used.
 
 /** The AI teams' personas. Names are fun; an "AI" label is added on every screen. */
@@ -24,7 +24,7 @@ export const AI_PERSONAS = [
  * @param {(type: string, data?: object) => any} o.act send an action as this team
  * @param {() => number} [o.random]
  * @param {[number, number]} [o.thinkMs] when to show "locked in", after the question appears
- * @param {number} [o.limitMs] the most an AI team takes when there is no timer
+ * @param {number} [o.limitMs] the most an AI team takes when there is no timer, unless the turn sets its own
  * @param {number} [o.marginMs] how long before the timer ends to give up
  * @param {(msg: string) => void} [o.log]
  */
@@ -85,7 +85,7 @@ export function createAiPlayer({
     const task = { key: turn.key, ctrl: new AbortController(), timers: [], submitted: false };
     current = task;
     const started = Date.now();
-    const limit = turn.remainingMs != null ? Math.max(0, turn.remainingMs - marginMs) : limitMs;
+    const limit = turn.remainingMs != null ? Math.max(0, turn.remainingMs - marginMs) : turn.limitMs ?? limitMs;
     const [lo, hi] = thinkMs;
     const showAt = Math.min(lo + random() * (hi - lo), limit);
     later(task, limit, () => submit(task, turn, null)); // give up: blank
