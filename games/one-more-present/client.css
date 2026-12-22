@@ -1,0 +1,121 @@
+/* One More Present: extra styles for the TV (body.tv) and phone (body.phone) pages.
+   Builds on base.css, tv.css and phone.css. TV sizes use --u, as in tv.css. */
+
+.present-chip {
+  display: inline-flex; align-items: center; gap: .25em; font-weight: 800; line-height: 1.1;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: .4em; padding: .15em .45em; white-space: nowrap;
+}
+.present-chip b { font-family: var(--heading); font-weight: 400; }
+.present-chip small { font-size: 1em; }
+.present-chip.last-steal { background: var(--highlight); }
+.present-chip.taped { border-style: double; border-width: 6px; background: var(--paper-shade); }
+.chips { display: flex; flex-wrap: wrap; gap: .35em; }
+.parcel { position: relative; }
+.parcel svg { display: block; width: 100%; }
+.parcel-number {
+  position: absolute; left: 50%; top: 61%; transform: translate(-50%, -50%) rotate(-4deg);
+  font-family: var(--heading); background: var(--paper); border: 4px solid var(--ink); border-radius: .25em; padding: 0 .3em; line-height: 1.2;
+}
+@keyframes shake { 0%, 100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(7deg) translateY(-4%); } }
+@keyframes unfold { from { transform: translateY(60%) scale(.3, .1); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- TV ----------------------------------------------------------------------------------- */
+
+.tv .draw-view { display: grid; justify-items: center; align-content: end; gap: calc(2 * var(--u)); height: 100%; position: relative; }
+.tv .big-hat { width: calc(44 * var(--u)); transform-origin: 50% 90%; }
+.enter .draw-view:not(.revealed) .big-hat { animation: shake .22s ease-in-out infinite; }
+.tv .draw-view.revealed .big-hat { width: calc(30 * var(--u)); }
+.tv .draw-text { font-family: var(--heading); font-size: calc(5 * var(--u)); margin: 0; }
+.tv .name-slip { display: flex; align-items: center; gap: .3em; font-size: calc(11 * var(--u)); padding: .35em .7em; max-width: 100%; }
+.tv .name-slip .slip-label { font-size: 1em; padding: 0; font-family: var(--heading); font-weight: 400; color: var(--accent); line-height: 1.1; }
+.enter .name-slip { animation: unfold .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+
+.tv .omp .tv-body { justify-content: flex-start; gap: calc(2 * var(--u)); }
+.tv .omp.phase-lobby .tv-body, .tv .omp.phase-draw .tv-body, .tv .omp.phase-opening .tv-body { justify-content: center; }
+.tv .omp-banner { display: flex; align-items: center; flex-wrap: wrap; gap: calc(.5 * var(--u)) calc(3 * var(--u)); flex: none; }
+.tv .turn-name { font-family: var(--heading); font-size: calc(6.7 * var(--u)); line-height: 1.05; margin: 0; color: var(--accent); display: flex; align-items: center; gap: .25em; overflow-wrap: anywhere; }
+.tv .turn-hint { font-size: calc(3.6 * var(--u)); font-weight: 800; margin: 0; }
+.tv .fact { font-size: calc(3.2 * var(--u)); margin: 0; }
+.tv .omp .countdown .secs { font-size: calc(5 * var(--u)); }
+.enter .is-steal .turn-name { animation: pop .5s cubic-bezier(.3, 1.8, .5, 1) backwards; transform-origin: left center; }
+
+.tv .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: calc(2.5 * var(--u)); overflow: hidden; --chip: calc(3.4 * var(--u)); }
+.tv .board.no-pile { grid-template-columns: minmax(0, 1fr); }
+.tv .pile { background: rgba(var(--paper-rgb), .7); border: 3px dashed var(--ink); border-radius: calc(2 * var(--u)); padding: calc(1.2 * var(--u)); min-height: 0; overflow: hidden; align-self: start; max-height: 100%; }
+.tv .board-title { font-family: var(--heading); font-size: calc(3.6 * var(--u)); margin: 0 0 calc(1 * var(--u)); display: flex; justify-content: space-between; }
+.tv .board .chips { font-size: var(--chip); align-content: flex-start; }
+.tv .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(36 * var(--u)), 1fr)); gap: calc(1.4 * var(--u)); align-content: start; min-height: 0; overflow: hidden; }
+.tv .card { background: var(--paper); border: 3px solid var(--ink); border-radius: calc(1.5 * var(--u)); padding: calc(1 * var(--u)) calc(1.4 * var(--u)); min-width: 0; }
+.tv .card.now { box-shadow: 0 0 0 calc(.6 * var(--u)) var(--highlight); }
+.tv .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5em; font-size: calc(3 * var(--u)); margin-bottom: calc(.7 * var(--u)); }
+.tv .card-top .who { min-width: 0; flex: 1; }
+.tv .card-top > :not(.who), .tv .card-top .crown { flex: none; }
+.tv .card-top .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv .card-top .tag { font-size: calc(2.6 * var(--u)); }
+.tv .slip-count { font-weight: 700; color: var(--muted); font-size: calc(2.6 * var(--u)); white-space: nowrap; }
+.tv .none { color: var(--muted); font-size: calc(2.8 * var(--u)); font-weight: 700; }
+.enter .just-moved { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.tv .just-moved { outline: calc(.5 * var(--u)) solid var(--accent); }
+.tv .legend { display: flex; gap: calc(3 * var(--u)); min-height: 1.3em; font-size: calc(2.6 * var(--u)); font-weight: 700; }
+
+.measuring, .measuring * { animation: none !important; }
+
+/* Fitting steps, set by fit() in tv.js. Chips never go below 2.6u (28 px at 1080p). */
+.tv .omp:not([data-fit="0"]) .board { gap: calc(1.6 * var(--u)); --chip: calc(3 * var(--u)); }
+.tv .omp:not([data-fit="0"]) .cards { grid-template-columns: repeat(auto-fill, minmax(calc(29 * var(--u)), 1fr)); gap: calc(1.1 * var(--u)); }
+.tv .omp:not([data-fit="0"]) .turn-name { font-size: calc(5.4 * var(--u)); }
+.tv .omp:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .board { --chip: calc(2.6 * var(--u)); }
+.tv .omp:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .present-chip { border-width: 2px; padding: .05em .3em; }
+.tv .omp:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .chips { gap: .2em; }
+.tv .omp:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .card { padding: calc(.5 * var(--u)) calc(.9 * var(--u)); }
+.tv .omp:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .card-top { font-size: calc(2.7 * var(--u)); margin-bottom: calc(.2 * var(--u)); }
+/* Very full: the pile shows its size only (the real one is in the room). */
+.tv .omp:is([data-fit="3"], [data-fit="4"]) .pile-chips { display: none; }
+.tv .omp:is([data-fit="3"], [data-fit="4"]) .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.tv .omp:is([data-fit="3"], [data-fit="4"]) .board.no-pile { grid-template-rows: minmax(0, 1fr); }
+.tv .omp:is([data-fit="3"], [data-fit="4"]) .pile { padding: calc(.3 * var(--u)) calc(1.4 * var(--u)); }
+.tv .omp:is([data-fit="3"], [data-fit="4"]) .board-title { margin: 0; font-size: calc(2.8 * var(--u)); justify-content: flex-start; gap: .6em; }
+.tv .omp[data-fit="4"] .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(.7 * var(--u)); }
+.tv .omp[data-fit="4"] .present-chip { border: 0; padding: 0 .15em; background: none; }
+
+.tv .opening-view { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: calc(6 * var(--u)); align-items: center; }
+.tv .parcel.big { width: calc(48 * var(--u)); max-width: 100%; justify-self: end; }
+.tv .parcel-number { font-size: calc(13 * var(--u)); }
+.tv .opening-name { font-family: var(--heading); font-size: calc(9 * var(--u)); line-height: 1.05; margin: calc(1 * var(--u)) 0; color: var(--accent); display: flex; align-items: center; gap: .25em; overflow-wrap: anywhere; }
+.tv .opening-view .turn-hint { font-size: calc(5 * var(--u)); }
+.tv .opening-view .chips { font-size: calc(3 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+.enter .opening-view .parcel { animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+
+/* ---- phone ---------------------------------------------------------------------------------- */
+
+.phone .slips-left { font-weight: 800; font-size: 16px; background: var(--highlight); border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; }
+.phone .its-you { font-family: var(--heading); font-size: 52px; line-height: 1; color: var(--accent); text-align: center; margin: 18px 0; }
+.phone .robbed { font-family: var(--heading); font-size: 40px; line-height: 1.05; color: var(--danger); margin: 12px 0; }
+.phone .centred { justify-content: center; text-align: center; }
+.phone .phone-hat { display: grid; justify-items: center; margin: 16px 0; }
+.phone .phone-hat .hat, .phone .phone-hat .parcel { width: 180px; }
+.phone .parcel-number { font-size: 46px; }
+.phone .hat.shaking { animation: shake .22s ease-in-out infinite; transform-origin: 50% 90%; }
+.phone .mine { margin-top: 24px; }
+.phone .chips { font-size: 20px; }
+.phone .btn.wide { width: 100%; margin-top: 10px; }
+
+.phone .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.phone .pick { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; min-height: 52px; display: grid; }
+.phone .pick .present-chip { justify-content: center; font-size: 20px; padding: 6px 4px; }
+.phone .pick.on .present-chip { background: var(--ink); color: var(--paper); }
+.phone .pick:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.phone .loot { margin: 0 0 16px; }
+.phone .loot > .who { margin-bottom: 6px; }
+.phone .loot .picks { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.phone .confirm-bar { position: sticky; bottom: 0; padding: 4px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 25%); }
+
+.phone .extras { list-style: none; margin: 0 0 16px; padding: 0; }
+.phone .extras li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(var(--ink-rgb), .2); }
+.phone .extras .who { min-width: 0; }
+.phone .captain-tools .extras .btn { width: auto; }
+.phone .count-box { margin: 0 0 18px; }
+.phone .count-box .row { flex-wrap: nowrap; }
+.phone .count-box input { text-align: center; }
+.phone .count-box .step { font-size: 26px; min-width: 64px; padding: 4px 0; }
+.phone .few { color: var(--danger); font-weight: 700; }

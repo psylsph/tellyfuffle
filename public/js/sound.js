@@ -103,6 +103,24 @@ const EFFECTS = {
       tone(t + at, 660, 0.4, { type: 'square', gain: 0.4, slideTo: top * 1.01 });
     });
   },
+  // One More Present: a drum roll while the hat shakes, then a hit as the name comes out.
+  drumroll: (t) => {
+    for (let i = 0; i < 38; i++) tone(t + i * 0.05, i % 2 ? 118 : 104, 0.07, { type: 'triangle', gain: 0.1 + i * 0.006, slideTo: 70 });
+  },
+  reveal: (t) => {
+    tone(t, 150, 0.35, { type: 'triangle', gain: 0.5, slideTo: 50 });
+    [79, 84, 91].forEach((n) => tone(t + 0.04, NOTE(n), 0.6, { type: 'triangle', gain: 0.16 }));
+  },
+  // A sneaky tiptoe down, then a whoosh up.
+  steal: (t) => {
+    [70, 69, 68, 67].forEach((n, i) => tone(t + i * 0.13, NOTE(n), 0.1, { type: 'square', gain: 0.12 }));
+    tone(t + 0.56, 220, 0.4, { type: 'sawtooth', gain: 0.2, slideTo: 1500 });
+  },
+  // Two rips of sticky tape.
+  taped: (t) => {
+    tone(t + 1, 900, 0.16, { type: 'sawtooth', gain: 0.14, slideTo: 2600 });
+    tone(t + 1.22, 1000, 0.2, { type: 'sawtooth', gain: 0.14, slideTo: 3000 });
+  },
   winner: (t) => {
     const seq = [[67, 0.15], [72, 0.15], [76, 0.15], [79, 0.3], [76, 0.15], [79, 0.7]];
     let at = t;

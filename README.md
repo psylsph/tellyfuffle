@@ -16,6 +16,8 @@ The second game is **Alphabet Stuffing**: a letter is drawn and each team fills 
 
 The third game is **The Naughty List**: a Christmas "I have never…" for 2 to 12 people, one per phone. Everyone answers in secret, and the TV shows only how many said yes and no.
 
+The fourth game is **One More Present**: for real, wrapped presents. The TV is the hat: it draws names, and each player takes a present from the pile or steals one from somebody else. People without phones can play too.
+
 The captain picks the game in the lobby on their phone, under **Game**. Teams and names carry over between games; scores don't.
 
 ## Start
@@ -37,7 +39,7 @@ npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
 
 ### Playing on your own: AI teams
 
-When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI Teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for both games:
+When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI Teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for the first two games:
 
 - **Odd Sprout Out:** each AI team asks the model for the answer most British families would give.
 - **Alphabet Stuffing:** each asks for all twelve categories at once, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
@@ -170,6 +172,20 @@ After the last letter (1, 3 or 5 letters), the highest total wins; ties are join
 **Statements:** `games/naughty-list/nice.txt`, one ending per line (the game adds "I have never"), `#` for comments. It is read at the start of each game, so family ones can be added. Statements already shown are remembered in `data/used-nice.json`.
 
 **Optional content pack:** a private content folder can add another version, loaded only from the folder named by `ADULT_CONTENT_DIR` (it must hold a `naughty.txt`). Without it, nothing about it appears on any screen. Its content is not part of this repository or of any image; in Docker, mount it read-only with `compose.adult.yaml`. Desktop and store builds must never read this variable.
+
+## How One More Present works
+
+For actual presents in the room: the app is the hat and the scorekeeper.
+
+1. **Lobby.** Put a numbered sticker on each wrapped present, starting at 1, and tell the captain how many there are. The captain's phone suggests one for every slip in the hat and warns if there are fewer. **Add Someone Without A Phone** adds young children or grandparents: 2 to 16 players altogether, up to 12 of them on phones. Settings: 5, 4 or 3 slips each; a present is taped up after 2, 1 or 3 steals, or never; open all at the end or as soon as taken; time per turn (unlimited by default, 20, 30 or 60 seconds); show slips left.
+2. **The draw.** The captain taps **Draw The Next Name**. The hat shakes and a name comes out.
+3. **The turn.** That player has a feel of the presents, then takes one from the pile or steals one, on their phone: pick a number, then confirm. The captain can choose for anyone. If there's a time limit and it runs out, they get a random present from the pile.
+4. **Stealing.** Whoever is robbed gets nothing back until their name comes out again. A present at its steal limit is **taped up**: it can't be stolen again.
+5. **The opening.** When the hat is empty, the TV calls out who opens what, one present each at a time, then the leftovers, which nobody owns. There's no score: the presents are the prize.
+
+**Undo The Last Turn**, on the captain's phone, can be tapped again and again: each tap puts a slip back on top of the hat. It can't go back past somebody leaving the game. Stopping by mistake is fine too: **Back To The Hat** carries on.
+
+The game is saved after every turn, so **Resume Last Game** brings back the hat, the presents and everyone in it.
 
 ## Questions
 

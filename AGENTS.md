@@ -217,6 +217,22 @@ Loaded only from the folder named by `ADULT_CONTENT_DIR` (its `naughty.txt`). Wi
 - **Hide Screen** removes the statement from the TV's payload, not just from view.
 - Load only the chosen file: a Nice game must never contain a Naughty statement.
 
+## One More Present
+
+`lobby → draw → turn → result → draw … → opening → end`
+
+The app is the hat and the scorekeeper for **real presents** with numbered stickers. (Virtual presents, all on screen, aren't built.) Settings (default first): 5, 4 or 3 slips; steal limit 2, 1, 3 or unlimited; open all at the end or as soon as taken; unlimited, 20, 30 or 60 seconds; slips left shown or not; number of presents (suggested: slips × players).
+
+- **Players** are the phones plus people without phones, whom the captain adds and who live in the game's own state, not in the hub. 2 to 16 altogether. A phone joining in the lobby with the same name takes over. Nobody joins after the first draw. AI teams sit out.
+- **The hat** is shuffled once, at the start, with a fair shuffle. Never adjust for runs. Its order never leaves `game.js` except in the snapshot, and the drawn name isn't sent until the slip unfolds.
+- **Turns:** take one from the pile, or steal. Not your own, not a taped one. The captain can choose for anybody. Choices carry the turn number, so a late tap can't land in the next turn. The victim gets nothing back.
+- An empty pile with nothing to steal skips the slip. Out of time: a random present from the pile, or a skip if it's empty.
+- **Undo** reverses the last turn and puts its slip back on top of the hat, repeatedly. A slip that's out but not played goes back first, so the order is unchanged.
+- **Leaving** removes the player's slips and returns their presents to the pile with their steal counts. Undo can't go back past it.
+- **Opening:** round the players, one present each at a time, then the leftovers together. No score.
+- Presents held plus presents in the pile always equals the starting number.
+- The game is saved after every turn: with real presents in the room, losing the state would spoil it.
+
 ## AI teams
 
 **Model server** (`hub/ai.js`)
@@ -272,6 +288,7 @@ Loaded only from the folder named by `ADULT_CONTENT_DIR` (its `naughty.txt`). Wi
 - Every row in the scoring and matching lists above, plus Second Helpings, eating the Sprout, a holder reaching the target, and tied leaders.
 - **Privacy:** no TV or phone payload holds another team's answer while answering is open. For The Naughty List, every payload over a full game is checked, payloads after a Yes and a No are identical, and nothing reaches snapshots or logs. With Noisy Yes on, only the Yes phones get the signal.
 - Going back and confirming in Alphabet Stuffing never double-counts.
+- One More Present: the hat holds slips × players and is fair over many seeds, no payload gives away a name early, presents always add up, and repeated undo restores every earlier state exactly.
 - Captain-only actions are refused to everyone else.
 - Each game played in full over HTTP or through the room, including a disconnect and reconnect.
 
