@@ -8,7 +8,7 @@ if (!document.getElementById('nl-adult-css')) {
   document.head.append(h('link', { id: 'nl-adult-css', rel: 'stylesheet', href: '/games/naughty-list/client-adult.css' }));
 }
 
-const badge = (text = 'Adults only', cls = '') => h('span', { class: 'badge adults ' + cls }, text);
+const badge = (text = 'Adults Only', cls = '') => h('span', { class: 'badge adults ' + cls }, text);
 
 // ---- TV ------------------------------------------------------------------------------
 
@@ -18,12 +18,12 @@ export const tv = {
 
   /** The lobby's version line. */
   version: (g) => (g.settings.version === 'naughty'
-    ? badge('Naughty · Adults only')
-    : h('span', { class: 'badge nice' }, 'Nice · for everyone')),
+    ? badge('Naughty · Adults Only')
+    : h('span', { class: 'badge nice' }, 'Nice · For Everyone')),
 
   /** The cover shown while phones choose to join in or sit out. */
   consent: (g) => h('div', { class: 'cover' },
-    h('p', { class: 'badge adults huge' }, 'Adults only'),
+    h('p', { class: 'badge adults huge' }, 'Adults Only'),
     h('p', { class: 'cover-msg' }, 'Everyone choose on your phone: count me in, or sit this one out.'),
     h('p', { class: 'count' }, `${g.optedIn} in so far`),
     h('p', { class: 'hint' }, 'The captain starts once everyone has chosen.')),
@@ -55,15 +55,15 @@ export const phone = {
     if (s.game.settings.version !== 'naughty') return null;
     if (!confirming) {
       return [
-        ui.button(need ? `Need ${need} more ${need === 1 ? 'person' : 'people'}` : 'Start the game',
+        ui.button(need ? `Need ${need} More ${need === 1 ? 'Person' : 'People'}` : 'Start The Game',
           () => { confirming = true; forcing = false; ui.rerender(); }, 'big primary', { disabled: need > 0 }),
-        need ? ui.button('Force play anyway', () => { confirming = true; forcing = true; ui.rerender(); }, 'ghost force') : null,
+        need ? ui.button('Force Play Anyway', () => { confirming = true; forcing = true; ui.rerender(); }, 'ghost force') : null,
       ];
     }
-    return h('div', { class: 'adult-check', role: 'group', 'aria-label': 'Adults only check' },
+    return h('div', { class: 'adult-check', role: 'group', 'aria-label': 'Adults Only Check' },
       h('p', null, h('strong', null, 'Is everyone playing 18 or over?')),
       h('p', { class: 'small' }, 'Each phone will still choose to join in or sit out.'),
-      ui.button("Yes, everyone's 18+", ui.busy(async () => {
+      ui.button("Yes, Everyone's 18+", ui.busy(async () => {
         const r = await api.action('start', forcing ? { adults: true, force: true } : { adults: true });
         if (r.ok) confirming = false;
       }), 'big primary'),
@@ -73,18 +73,18 @@ export const phone = {
   /** Captain's Hide screen button: one tap, never inside the closed menu. */
   hide(g, api, ui) {
     if (!g.adultsOnly || g.phase === 'end') return null;
-    return ui.button(g.hidden ? 'Show the game on the TV again' : 'Hide screen', ui.busy(() => api.action('hide')),
+    return ui.button(g.hidden ? 'Show The Game On The TV Again' : 'Hide Screen', ui.busy(() => api.action('hide')),
       'big ' + (g.hidden ? 'primary' : 'hide'));
   },
 
   consentScreen(state, api, ui) {
     const el = h('div', { class: 'consent' },
-      h('p', { class: 'badge adults big' }, 'Adults only'),
+      h('p', { class: 'badge adults big' }, 'Adults Only'),
       h('p', { class: 'big-msg' }, 'This round is for grown-ups.'),
       h('p', null, 'Statements are about drink, flirting and parties. Nothing explicit, but not for children.'),
       h('div', { class: 'consent-buttons' },
-        ui.button("I'm 18+, count me in", ui.busy(() => api.action('optIn')), 'big primary'),
-        ui.button('Sit this one out', ui.busy(() => api.action('sitOut')), 'big')));
+        ui.button("I'm 18+, Count Me In", ui.busy(() => api.action('optIn')), 'big primary'),
+        ui.button('Sit This One Out', ui.busy(() => api.action('sitOut')), 'big')));
     return { el, update() {} };
   },
 
@@ -95,9 +95,9 @@ export const phone = {
       update(s) {
         const g = s.game;
         ui.set(body,
-          h('p', { class: 'big-msg' }, 'Sitting this one out'),
+          h('p', { class: 'big-msg' }, 'Sitting This One Out'),
           h('p', null, 'Have a mince pie. The game will be back to everyone soon.'),
-          g.consent === 'out' ? ui.button("I'm 18+, count me in after all", ui.busy(() => api.action('optIn')), 'ghost') : null);
+          g.consent === 'out' ? ui.button("I'm 18+, Count Me In After All", ui.busy(() => api.action('optIn')), 'ghost') : null);
       },
     };
   },
@@ -110,15 +110,15 @@ export const phone = {
         const g = s.game;
         const short = g.optedIn < s.minTeams;
         ui.set(body,
-          h('p', { class: 'big-msg' }, "You're in"),
+          h('p', { class: 'big-msg' }, "You're In"),
           h('p', null, `${g.optedIn} ${g.optedIn === 1 ? 'person has' : 'people have'} said count me in.`),
           s.you?.captain
             ? [
-              ui.button(short ? `Need ${s.minTeams - g.optedIn} more` : 'Start', ui.busy(() => api.action('begin')), 'big primary', { disabled: short }),
-              short && g.optedIn > 0 ? ui.button('Force play anyway', ui.busy(() => api.action('begin', { force: true })), 'ghost force') : null,
+              ui.button(short ? `Need ${s.minTeams - g.optedIn} More` : 'Start', ui.busy(() => api.action('begin')), 'big primary', { disabled: short }),
+              short && g.optedIn > 0 ? ui.button('Force Play Anyway', ui.busy(() => api.action('begin', { force: true })), 'ghost force') : null,
             ]
             : h('p', { class: 'small wait' }, 'The captain starts once everyone has chosen.'),
-          ui.button('Sit this one out', ui.busy(() => api.action('sitOut')), 'ghost'));
+          ui.button('Sit This One Out', ui.busy(() => api.action('sitOut')), 'ghost'));
       },
     };
   },

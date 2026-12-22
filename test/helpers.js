@@ -34,7 +34,7 @@ export function stubAi(reply = async () => 'OK') {
   const ai = {
     requests: [],
     ok: true,
-    reason: 'No model chosen yet: pick one in AI settings.',
+    reason: 'No model chosen yet: pick one in AI Settings.',
     available: () => (ai.ok ? { ok: true, model: 'stub' } : { ok: false, reason: ai.reason }),
     view: () => ({ status: 'ok', models: ['stub'], inUse: ai.ok ? 'stub' : null }),
     onChange: () => () => {},

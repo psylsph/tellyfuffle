@@ -43,7 +43,7 @@ function svg(markup) {
 /** A paper crown in the team's colour. */
 export function crown(colour, cls = 'crown') {
   const el = svg(`<svg class="${cls}" viewBox="0 0 64 44" aria-hidden="true">
-    <path d="M4 40 L4 12 L18 24 L32 4 L46 24 L60 12 L60 40 Z" fill="currentColor" stroke="#1F3A1C" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M4 40 L4 12 L18 24 L32 4 L46 24 L60 12 L60 40 Z" fill="currentColor" class="ink-line" stroke-width="3" stroke-linejoin="round"/>
     <path d="M4 33 L60 33" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="5 4"/>
   </svg>`);
   el.style.color = colour;
@@ -53,7 +53,7 @@ export function crown(colour, cls = 'crown') {
 /** A round pie with a star on the lid. */
 export function pie(cls = 'pie') {
   return svg(`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="34" r="27" fill="#B86E25" stroke="#1F3A1C" stroke-width="3"/>
+    <circle cx="32" cy="34" r="27" fill="#B86E25" class="ink-line" stroke-width="3"/>
     <circle cx="32" cy="32" r="23" fill="#E0A458"/>
     <path d="M32 16 L36.4 26.6 L47.8 27.4 L39.1 34.7 L41.8 45.8 L32 39.8 L22.2 45.8 L24.9 34.7 L16.2 27.4 L27.6 26.6 Z" fill="#F6D7A7" stroke="#B86E25" stroke-width="2" stroke-linejoin="round"/>
   </svg>`);
@@ -62,13 +62,23 @@ export function pie(cls = 'pie') {
 /** A plain round sprout with loose leaves. No face. */
 export function sprout(cls = 'sprout') {
   return svg(`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="34" r="24" fill="#6E9A2F" stroke="#1F3A1C" stroke-width="3"/>
+    <circle cx="32" cy="34" r="24" fill="#6E9A2F" class="ink-line" stroke-width="3"/>
     <path d="M14 30 C20 18 30 14 34 12 C30 22 30 34 32 56" fill="none" stroke="#3F6B1E" stroke-width="3" stroke-linecap="round"/>
     <path d="M50 28 C44 20 38 16 34 12" fill="none" stroke="#3F6B1E" stroke-width="3" stroke-linecap="round"/>
     <path d="M20 44 C26 40 34 40 44 46" fill="none" stroke="#9CC25A" stroke-width="3" stroke-linecap="round"/>
-    <path d="M8 22 C2 12 10 6 18 12 C16 18 12 22 8 22 Z" fill="#9CC25A" stroke="#1F3A1C" stroke-width="2.5"/>
-    <path d="M56 20 C64 12 58 4 50 10 C50 16 52 20 56 20 Z" fill="#9CC25A" stroke="#1F3A1C" stroke-width="2.5"/>
+    <path d="M8 22 C2 12 10 6 18 12 C16 18 12 22 8 22 Z" fill="#9CC25A" class="ink-line" stroke-width="2.5"/>
+    <path d="M56 20 C64 12 58 4 50 10 C50 16 52 20 56 20 Z" fill="#9CC25A" class="ink-line" stroke-width="2.5"/>
   </svg>`);
+}
+
+// ---- theme ------------------------------------------------------------------
+
+/** Match the page's colours, browser bar and tab icon to the room's theme. */
+export function applyTheme(theme) {
+  if (!theme || document.documentElement.dataset.theme === theme.id) return;
+  document.documentElement.dataset.theme = theme.id;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colour);
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', theme.icon);
 }
 
 // ---- storage ----------------------------------------------------------------

@@ -1,6 +1,6 @@
 // Phone page shell: join with a team name, keep the token, stream state, hand off to the game view.
 
-import { h, post, stream, store } from './lib.js';
+import { h, post, stream, store, applyTheme } from './lib.js';
 import { aiSettingsPanel } from './hub-ui.js';
 
 const TOKEN_KEY = 'bs-games-token';
@@ -122,6 +122,7 @@ function connect(token) {
       if (seenServerId && state.serverId && state.serverId !== seenServerId) { location.reload(); return; }
       seenServerId = state.serverId;
       lastState = state;
+      applyTheme(state.theme);
       if (panel) {
         // Only the captain, and only in the lobby.
         if (!state.ai || state.game?.phase !== 'lobby') closeOverlay();

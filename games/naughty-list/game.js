@@ -25,10 +25,10 @@ const CAPTAIN_ACTIONS = new Set([
 /** The words for the Naughty List meter. */
 export function verdictLabel(share) {
   if (share < 0.2) return 'Angelic';
-  if (share < 0.4) return 'Mostly nice';
-  if (share < 0.6) return 'On the fence';
-  if (share < 0.8) return 'Distinctly cheeky';
-  return 'Straight onto the Naughty List';
+  if (share < 0.4) return 'Mostly Nice';
+  if (share < 0.6) return 'On The Fence';
+  if (share < 0.8) return 'Distinctly Cheeky';
+  return 'Straight Onto The Naughty List';
 }
 
 /**
@@ -245,7 +245,7 @@ export function createGame(ctx, saved, source) {
     if (s.phase !== 'consent') return { error: 'Not now.' };
     const inCount = eligibleIds().filter((t) => t.connected).length;
     if (inCount < (data.force === true ? 1 : ctx.minTeams)) {
-      return { error: `Wait for at least ${ctx.minTeams} players to choose "I'm 18+, count me in".` };
+      return { error: `Wait for at least ${ctx.minTeams} players to choose "I'm 18+, Count Me In".` };
     }
     return nextStatement();
   }

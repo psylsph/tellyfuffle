@@ -52,7 +52,7 @@ test('one human plays a full game of each type against two AI teams', async () =
     // AI settings: switch on "Always use Phi4"; the offer appears for one human team.
     let s = await me.until((st) => st.ai?.status === 'ok');
     assert.equal(s.ai.kind, 'Open WebUI');
-    assert.equal(s.aiOffer.disabled, 'No model chosen yet: pick one in AI settings.');
+    assert.equal(s.aiOffer.disabled, 'No model chosen yet: pick one in AI Settings.');
     assert.equal((await act('addAiTeams')).status, 400, 'refused while no model is ready');
     assert.equal((await act('aiAlwaysPhi4', { on: true })).status, 200);
     s = await me.until((st) => st.ai.inUse === 'phi-4-mini');

@@ -68,7 +68,7 @@ function topBar(state, api) {
   const right = [];
   if (adult && g.adult) right.push(adult.tv.badge(g));
   if (g.phase === 'statement' || g.phase === 'result') {
-    right.push(h('span', { class: 'round' }, g.length ? `${g.number} of ${g.length}` : `Statement ${g.number}`));
+    right.push(h('span', { class: 'round' }, g.length ? `${g.number} Of ${g.length}` : `Statement ${g.number}`));
   }
   if (g.phase !== 'lobby' && g.phase !== 'end') right.push(stopButton(api));
   return h('header', { class: 'tv-top' },
@@ -81,7 +81,7 @@ function stopButton(api) {
   return h('button', {
     type: 'button',
     class: ['btn', 'stop', armed && 'armed'],
-    'aria-label': armed ? 'Tap again to stop the game' : 'Stop the game',
+    'aria-label': armed ? 'Tap Again To Stop The Game' : 'Stop The Game',
     onclick: async (e) => {
       e.currentTarget.blur();
       if (Date.now() < stopArmedUntil) {
@@ -94,11 +94,11 @@ function stopButton(api) {
       if (lastArgs) render(...lastArgs);
       setTimeout(() => { if (lastArgs && Date.now() >= stopArmedUntil) render(...lastArgs); }, 4100);
     },
-  }, armed ? '■ Tap again to stop' : '■ Stop game');
+  }, armed ? '■ Tap Again To Stop' : '■ Stop Game');
 }
 
 function who(team) {
-  return h('span', { class: ['who', !team.connected && 'away'] }, crown(team.colour), h('span', { class: 'name' }, team.name), aiTag(team));
+  return h('span', { class: ['who', !team.connected && 'Away'] }, crown(team.colour), h('span', { class: 'name' }, team.name), aiTag(team));
 }
 
 function card(text, cls = '') {
@@ -120,29 +120,29 @@ function lobby(state, api) {
   const captain = state.teams.find((t) => t.captain);
   const controls = [];
   if (!api.sound.enabled) {
-    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn sound on'));
+    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn Sound On'));
   } else {
     controls.push(h('button', { class: 'btn sound on', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.disable(); } },
-      api.sound.ready ? '🔊 Sound is on' : '🔊 Sound on: tap anywhere to start'));
+      api.sound.ready ? '🔊 Sound Is On' : '🔊 Sound On: Tap Anywhere To Start'));
   }
   const len = g.settings.length ? `${g.settings.length} statements` : 'Unlimited statements';
   const secs = g.settings.seconds ? `${g.settings.seconds} seconds each` : 'no timer';
   return h('div', { class: 'lobby' },
     h('div', { class: 'join-card' },
-      h('p', { class: 'step' }, 'Scan to join'),
+      h('p', { class: 'step' }, 'Scan To Join'),
       h('img', { class: 'qr', src: `${api.qrUrl}?u=${encodeURIComponent(state.joinUrl)}`, alt: 'QR code to join the game' }),
       h('p', { class: 'url' }, state.joinUrl.replace(/^https?:\/\//, '')),
       h('p', { class: 'small' }, 'One person per phone, then type your name.')),
     h('div', { class: 'lobby-side' },
       tvGamePicker(state, api),
       h('p', { class: 'secret-note' }, 'We only show totals. If everyone says yes, though, the secret\'s out!'),
-      h('h2', null, n ? `Playing (${n})` : 'Nobody yet'),
+      h('h2', null, n ? `Playing (${n})` : 'Nobody Yet'),
       h('ul', { class: ['lobby-teams', state.teams.length > 6 && 'many'] },
-        state.teams.map((t) => h('li', { class: [!t.connected && 'away', t.bot && 'benched'] },
+        state.teams.map((t) => h('li', { class: [!t.connected && 'Away', t.bot && 'benched'] },
           who(t),
           t.captain ? h('span', { class: 'tag captain' }, 'Captain') : null,
-          t.bot ? h('span', { class: 'tag' }, 'sits out') : null,
-          !t.connected ? h('span', { class: 'tag away' }, 'away') : null))),
+          t.bot ? h('span', { class: 'tag' }, 'Sits Out') : null,
+          !t.connected ? h('span', { class: 'tag away' }, 'Away') : null))),
       bots.length ? h('p', { class: 'hint' }, "AI teams don't play this one: made-up answers would spoil the totals.") : null,
       h('p', { class: 'status' }, need
         ? `Waiting for ${need} more ${need === 1 ? 'person' : 'people'} (or the captain can force play)`
@@ -174,7 +174,7 @@ function bars(totals) {
     h('span', { class: 'bar-label' }, label),
     h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill', style: `--w:${total ? (n / total) * 100 : 0}%` })),
     h('span', { class: 'bar-n' }, String(n)));
-  return h('div', { class: 'bars' }, bar('Yes, I have', totals.yes, 'yes'), bar('No, never', totals.no, 'no'));
+  return h('div', { class: 'bars' }, bar('Yes, I Have', totals.yes, 'yes'), bar('No, Never', totals.no, 'no'));
 }
 
 function result(state) {
@@ -200,16 +200,16 @@ function end(state) {
     h('p', { class: 'award-n' }, `${a.yes} yes · ${a.no} no`));
   return h('div', { class: 'end-view' },
     h('div', { class: 'awards' },
-      award('Guiltiest secret', sm.guiltiest),
-      award('Purest hearts', sm.purest),
-      award('Room divider', sm.divider)),
+      award('Guiltiest Secret', sm.guiltiest),
+      award('Purest Hearts', sm.purest),
+      award('Room Divider', sm.divider)),
     meter(sm.verdict),
     h('p', { class: 'hint' }, 'The captain can play again, or go back to the lobby.'));
 }
 
 function meter(verdict) {
   return h('div', { class: 'meter' },
-    h('p', { class: 'kicker' }, 'The Naughty List meter'),
+    h('p', { class: 'kicker' }, 'The Naughty List Meter'),
     h('div', { class: 'meter-track' },
       h('span', { class: 'meter-end nice' }, 'Nice List'),
       h('div', { class: 'meter-bar' }, h('div', { class: 'meter-pin', style: `--at:${verdict.share * 100}%` })),

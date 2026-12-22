@@ -73,7 +73,7 @@ Each team gets a distinct paper-crown colour automatically. Limits: 3 to 12 team
 - Send an SSE heartbeat comment every 15 seconds.
 - On `visibilitychange` to visible, the phone reopens its stream if closed.
 - An unknown token returns the phone to the join screen.
-- State is in memory. Also write a JSON snapshot after each scored round, and offer **Resume last game** at startup if it is under 12 hours old.
+- State is in memory. Also write a JSON snapshot after each scored round, and offer **Resume Last Game** at startup if it is under 12 hours old.
 
 ### 4.4 LAN address
 Prefer private IPv4 addresses (192.168/16, 10/8, 172.16/12). Skip loopback, Docker bridges, and Tailscale's 100.64/10. Allow `HOST` and `PORT` overrides. Print every candidate address in the terminal.
@@ -151,10 +151,10 @@ Target pies: 5, **8** or 12. Answer time: 30, **60** or 90 seconds, or off.
 
 | Phase | TV | Phones | Leaves when |
 |---|---|---|---|
-| question | Question, countdown, who has answered (never what) | Text box and **Lock it in**; can edit until time is up | All connected teams are locked in, or time runs out |
-| check | Grouped answers with team names | Your answer; captain gets grouping controls | Captain taps **Serve the pies** |
-| scores | Top answer, pies awarded, Sprout movement | Your result and total | Captain taps **Next question** |
-| winner | Winner and final table | Your placing | **Play again** keeps teams, clears scores |
+| question | Question, countdown, who has answered (never what) | Text box and **Lock It In**; can edit until time is up | All connected teams are locked in, or time runs out |
+| check | Grouped answers with team names | Your answer; captain gets grouping controls | Captain taps **Serve The Pies** |
+| scores | Top answer, pies awarded, Sprout movement | Your result and total | Captain taps **Next Question** |
+| winner | Winner and final table | Your placing | **Play Again** keeps teams, clears scores |
 
 - Phones send drafts as the user types (300 ms debounce), so an unlocked answer still counts at time up. Drafts must not trigger a broadcast.
 - A state update must **never** rebuild or clear the text box while someone is typing.
@@ -199,13 +199,15 @@ Starters for tone:
 
 ## 9. Look and sound
 
-- **Palette:** sprout green `#DFE8B8` background, dark green `#1F3A1C` text, cranberry `#B3193F` accents, pastry `#E0A458` for pies.
+- **Palette:** two themes, set in `public/css/base.css`. **All Year**: warm stone `#ECE9E4`, slate `#232E3C` text, blue `#1D5C9E` accents, marigold `#F2B441`. **Festive**: champagne `#F6E3D4`, midnight `#1C2447` text, cranberry `#B3193F` accents, gold `#EBB63F`. Green is kept for the Sprout itself.
+- **Theme choice:** Auto (the default) is Festive from 1 December to 6 January and All Year otherwise. The captain can pick either in the lobby; the choice is saved in `settings.json`.
+- **Capitals:** titles, labels, buttons and tags use a capital on every word ("How To Play"). Full sentences don't.
 - **Type:** Bagel Fat One for headings, Figtree for the rest (both OFL).
 - **Motifs:** teams wear coloured paper crowns; answers appear on torn cracker-joke slips; pies are round with a star lid. The Sprout is a plain round sprout with loose leaves and no face.
 - **TV:** readable from 4 metres at 1080p. Question text at least 72 px, nothing below 28 px, 5% safe margin. Keep a team strip with pies and the Sprout along the bottom.
 - **Phone:** one-handed portrait, 48 px minimum targets, inputs at least 16 px to stop iOS zooming.
 - Never use colour alone to show a state. Respect `prefers-reduced-motion`.
-- **Sound:** short Web Audio effects on the TV only: join, locked in, last five seconds, pies, Sprout, winner. Browsers need a click first, so the lobby has a **Turn sound on** button.
+- **Sound:** short Web Audio effects on the TV only: join, locked in, last five seconds, pies, Sprout, winner. Browsers need a click first, so the lobby has a **Turn Sound On** button.
 
 ### 9.1 iPad as the TV source
 - The TV page must work in iPad Safari, landscape, mirrored by AirPlay.
@@ -241,11 +243,11 @@ A word game in `games/alphabet-stuffing/`, using the module contract in 4.6.
 
 | Phase | TV | Phones | Leaves when |
 |---|---|---|---|
-| letter | The letter, the round, the categories | The letter; captain gets **Redraw** and **Start the clock** | Captain starts the clock |
+| letter | The letter, the round, the categories | The letter; captain gets **Redraw** and **Start The Clock** | Captain starts the clock |
 | answering | Letter, countdown, categories, who is done (never answers) | Letter, time left, 12 labelled boxes in one list; **Done** (can undo) | Time runs out, or every connected team is done |
 | review | One category at a time: every team's answer and its points | Your answer and points; captain gets review controls | Captain confirms the round's scores |
-| scores | Round points and totals | Your round points and total | Captain taps **Next letter** (or sees the winner) |
-| winner | Joint winners and the final table | Your placing | **Play again** |
+| scores | Round points and totals | Your round points and total | Captain taps **Next Letter** (or sees the winner) |
+| winner | Joint winners and the final table | Your placing | **Play Again** |
 
 **Answering**
 - The keyboard's Next key moves to the next box. Drafts autosave with a 300 ms debounce and never trigger a broadcast.
@@ -278,7 +280,7 @@ A word game in `games/alphabet-stuffing/`, using the module contract in 4.6.
 - Host networking is deliberate: the app must reach a model server bound to the host's
   `localhost:8080`, and must see the real LAN address for the QR code. Target is Linux. The README
   gives a bridge-network alternative using `host.docker.internal` and a `HOST` override.
-- Environment: `PORT` (3000), `HOST`, `AI_BASE_URL` (`http://localhost:8080`), `AI_API_KEY`
+- Environment: `PORT` (6100), `HOST`, `AI_BASE_URL` (`http://localhost:8080`), `AI_API_KEY`
   (optional), `PHI4_MODEL` (optional exact model ID), `DATA_DIR` (`./data` outside Docker). An empty
   variable counts as unset. If `PORT` is taken the next free port is used, as outside Docker; the
   health check reads the port actually in use.
@@ -302,10 +304,10 @@ A probe counts only if the reply is JSON of the form `{ data: [{ id }] }` (Open 
 page with status 200 for unknown paths, so status alone proves nothing). The kind that works is
 remembered in settings and tried first next time.
 
-**GUI.** An **AI settings** screen on the captain's phone, opened from the lobby:
+**GUI.** An **AI Settings** screen on the captain's phone, opened from the lobby:
 
 - A drop-down of the server's models, with a **Refresh** button.
-- A switch, **Always use Phi4**. When on it overrides the drop-down, which is disabled but keeps its
+- A switch, **Always Use Phi4**. When on it overrides the drop-down, which is disabled but keeps its
   saved choice; when off, that choice is used again.
 - Phi4 resolution: `PHI4_MODEL` if set (it must be on the server). Otherwise model IDs matching
   `/phi[-_ ]?4/i`: one match is used; several ask the captain which, and the answer is saved; none
@@ -326,7 +328,7 @@ remembered in settings and tried first next time.
 - The AI teams are ordinary teams in every count, including the three-team minimum. They have fun
   names (Robo Rudolph, Tin Elf, …) and an **AI** label on every screen, TV and phone.
 - If more people join later the AI teams stay; the captain can remove them in the lobby (one at a
-  time like any team, or **Remove AI teams**). An AI team is never captain.
+  time like any team, or **Remove AI Teams**). An AI team is never captain.
 
 **Playing.** `hub/ai-player.js` plays for each AI team. It receives exactly the state a phone gets
 and acts through `room.action` with the team's token: same validation, limits and scoring as a

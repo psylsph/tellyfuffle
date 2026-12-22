@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="all-year">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tellyfuffle: party games on your TV, played from your phones</title>
+  <meta name="description" content="Free, self-hosted party games for the family. The TV shows the game and everyone's phone is a controller. No accounts, no app to install.">
+  <meta property="og:title" content="Tellyfuffle">
+  <meta property="og:description" content="Party games on your TV, played from your phones. Free and self-hosted, with no accounts.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://psylsph.github.io/tellyfuffle/">
+  <meta property="og:image" content="https://psylsph.github.io/tellyfuffle/screenshots/tv-scores.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="The Tellyfuffle score screen on a TV">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://psylsph.github.io/tellyfuffle/">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <script>
+    // Same rule as the app: Festive from 1 December to 6 January.
+    var d = new Date();
+    if (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) {
+      document.documentElement.dataset.theme = 'festive';
+      document.querySelector('link[rel="icon"]').href = 'img/icon-festive.svg';
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Bagel Fat One'; font-display: swap; src: url('fonts/bagel-fat-one-latin-400-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Figtree'; font-weight: 400; font-display: swap; src: url('fonts/figtree-latin-400-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Figtree'; font-weight: 700; font-display: swap; src: url('fonts/figtree-latin-700-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Figtree'; font-weight: 800; font-display: swap; src: url('fonts/figtree-latin-800-normal.woff2') format('woff2'); }
+    :root { --bg: #ECE9E4; --ink: #232E3C; --accent: #1D5C9E; --highlight: #F2B441; --paper: #FFFFFF; --muted: #505A67; }
+    [data-theme="festive"] { --bg: #F6E3D4; --ink: #1C2447; --accent: #B3193F; --highlight: #EBB63F; --paper: #FFFDF8; --muted: #555A78; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.55 'Figtree', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif; font-weight: 400; line-height: 1.1; margin: 0; }
+    h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); color: var(--accent); margin-bottom: .6em; }
+    h3 { font-size: 1.7rem; margin-bottom: .4em; }
+    p { margin: 0 0 1em; }
+    a { color: var(--accent); font-weight: 700; }
+    a:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 44px 0; }
+    .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 10px 26px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: 0 4px 0 var(--ink); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent); color: #fff; }
+
+    .hero { padding-top: 48px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+    .name { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .name img { width: 64px; height: 64px; }
+    h1 { font-size: clamp(2.3rem, 5vw, 3.4rem); color: var(--accent); }
+    .lede { font-size: 1.2rem; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 14px; }
+    .note { color: var(--muted); font-size: .95rem; margin: 0; }
+
+    .stage { position: relative; padding-bottom: 60px; }
+    .tv { background: var(--ink); border-radius: 22px; padding: 12px; box-shadow: 0 8px 0 rgba(0, 0, 0, .15); }
+    .tv img { border-radius: 12px; width: 100%; }
+    .phone { background: var(--ink); border-radius: 24px; padding: 8px; }
+    .phone img { border-radius: 17px; }
+    .stage .phone { position: absolute; right: -8px; bottom: 0; width: 25%; border: 4px solid var(--bg); box-sizing: content-box; }
+
+    .game { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; padding: 28px 0; }
+    .game:nth-of-type(even) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    .game:nth-of-type(even) .tv { order: -1; }
+    .game .meta { font-weight: 800; color: var(--muted); }
+
+    .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .steps li { counter-increment: s; }
+    .steps li::before { content: counter(s); font: 400 2.4rem/1 'Bagel Fat One', system-ui, sans-serif; color: var(--accent); display: block; margin-bottom: 8px; }
+    .steps strong { display: block; font-size: 1.15rem; }
+
+    .setup { background: var(--ink); color: var(--paper); }
+    .setup h2 { color: var(--highlight); }
+    .setup a { color: var(--highlight); }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+    pre { background: rgba(255, 255, 255, .1); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 400 .92rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; margin: 0 0 1em; }
+
+    .facts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
+    .facts strong { display: block; font-size: 1.15rem; }
+    .support { text-align: center; }
+    .support p { max-width: 34em; margin-left: auto; margin-right: auto; }
+    .support img { margin: 0 auto; }
+    footer { border-top: 3px dashed var(--muted); padding: 28px 0 40px; color: var(--muted); font-size: .95rem; }
+    footer p { margin: 0 0 .4em; }
+    @media (max-width: 820px) {
+      .hero .wrap, .game, .game:nth-of-type(even), .steps, .cols, .facts { grid-template-columns: minmax(0, 1fr); }
+      .hero .wrap { gap: 36px; }
+      .game { gap: 20px; }
+      .game:nth-of-type(even) .tv { order: 0; }
+      .stage .phone { right: 0; }
+      section { padding: 32px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="name"><img src="img/icon.svg" alt="" width="64" height="64"><h1>Tellyfuffle</h1></div>
+        <p class="lede">Party games for the family. The TV shows the game, and everyone plays on their own phone.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#set-up">Set It Up</a>
+          <a class="btn" href="https://github.com/psylsph/tellyfuffle">View On GitHub</a>
+        </div>
+        <p class="note">Free to play at home. No accounts, and nothing to install on the phones.</p>
+      </div>
+      <div class="stage">
+        <div class="tv"><img src="screenshots/tv-question.png" width="1280" height="720" alt="The TV asks: What's the best thing to put in a sandwich on Boxing Day? Three of five teams have locked in."></div>
+        <div class="phone"><img src="screenshots/phone-question.png" width="780" height="1560" alt="The same question on a phone, with Turkey typed in and a Lock It In button."></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <h2>Three Games</h2>
+      <article class="game">
+        <div>
+          <h3>Odd Sprout Out</h3>
+          <p>Everyone answers the same question. Match the most popular answer to win a mince pie. Be the only team on your own and you're stuck with the Sprout, and you can't win while you hold it.</p>
+          <p class="meta">3 to 12 teams</p>
+        </div>
+        <div class="tv"><img loading="lazy" src="screenshots/tv-scores.png" width="1280" height="720" alt="Turkey is the top answer, and three teams win a pie each."></div>
+      </article>
+      <article class="game">
+        <div>
+          <h3>Alphabet Stuffing</h3>
+          <p>One letter, twelve categories, and the clock is running. An answer nobody else thought of scores two points. A shared one scores one.</p>
+          <p class="meta">3 to 12 teams</p>
+        </div>
+        <div class="tv"><img loading="lazy" src="screenshots/tv-alphabet.png" width="1280" height="720" alt="The letter B, a countdown and a list of categories."></div>
+      </article>
+      <article class="game">
+        <div>
+          <h3>The Naughty List</h3>
+          <p>A family "I have never…". Everyone answers in secret, and the TV shows only how many said yes and no. It never shows who.</p>
+          <p class="meta">2 to 12 people, one per phone</p>
+        </div>
+        <div class="tv"><img loading="lazy" src="screenshots/tv-naughty.png" width="1280" height="720" alt="I have never pretended to be asleep to get out of helping with the dinner: three said yes and two said no."></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="how-to-play">
+    <div class="wrap">
+      <h2>How To Play</h2>
+      <ol class="steps">
+        <li><strong>Put it on the TV</strong>Run Tellyfuffle on a laptop and show its page on the big screen.</li>
+        <li><strong>Scan to join</strong>Phones on the same Wi-Fi scan the QR code and pick a team name.</li>
+        <li><strong>Start the game</strong>The first team to join is the captain. They choose the game and move it along.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="setup" id="set-up">
+    <div class="wrap">
+      <h2>Set It Up</h2>
+      <div class="cols">
+        <div>
+          <h3>With Node</h3>
+          <p>Works on Windows, macOS and Linux with <a href="https://nodejs.org/">Node 22 or later</a>.</p>
+<pre>git clone https://github.com/psylsph/tellyfuffle.git
+cd tellyfuffle
+npm install
+npm start</pre>
+        </div>
+        <div>
+          <h3>With Docker</h3>
+          <p>For a Linux machine that's always on. The TV page is on port 6100.</p>
+<pre>git clone https://github.com/psylsph/tellyfuffle.git
+cd tellyfuffle
+docker compose up --build -d</pre>
+        </div>
+      </div>
+      <p>The <a href="https://github.com/psylsph/tellyfuffle#readme">README</a> covers AirPlay from an iPad, Docker on macOS and Windows, and what to do if a phone can't connect.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Good To Know</h2>
+      <ul class="facts">
+        <li><strong>It stays in your house</strong>The game runs on your own machine and works without the internet once it's installed.</li>
+        <li><strong>Christmas, or any time</strong>A Festive look for Christmas and New Year, and a neutral one for the rest of the year.</li>
+        <li><strong>Add your own questions</strong>They're in plain text files, so family in-jokes are easy to add.</li>
+        <li><strong>Short of players?</strong>If you run your own AI model server, two AI teams can join you in the first two games.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="support">
+    <div class="wrap">
+      <h2>Enjoying It?</h2>
+      <p>Tellyfuffle is free. If it livened up your evening, you can buy me a coffee.</p>
+      <a href="https://www.buymeacoffee.com/psylsph" target="_blank" rel="noopener noreferrer"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy Me a Coffee" width="217" height="60"></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/psylsph/tellyfuffle">GitHub</a> · <a href="https://github.com/psylsph/tellyfuffle/issues">Report A Problem</a></p>
+    <p>Code: AGPL-3.0 or later. Questions and game content: CC BY-NC-SA 4.0. © 2026 Stuart Harding.</p>
+  </div>
+</footer>
+</body>
+</html>

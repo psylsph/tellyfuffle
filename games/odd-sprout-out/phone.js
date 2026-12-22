@@ -3,7 +3,7 @@
 // so a state update never rebuilds or clears a text box someone is typing in.
 
 import { h, aiTag, teamLabel, crown, pie, sprout, localDeadline, secondsLeft, ordinal } from '/js/lib.js';
-import { gamePicker, aiLobbyButtons } from '/js/hub-ui.js';
+import { gamePicker, themePicker, aiLobbyButtons } from '/js/hub-ui.js';
 
 const MAX_ANSWER = 40;
 const NO_TOP = {
@@ -109,17 +109,17 @@ function lobbyScreen(state, api) {
       const r = await api.action('rename', { name: nameInput.value });
       if (r.ok) { nameInput.blur(); api.toast('Name changed.'); }
     },
-  }, h('label', { for: 'rename' }, 'Team name'), h('div', { class: 'row' }, nameInput, h('button', { type: 'submit', class: 'btn' }, 'Change')));
+  }, h('label', { for: 'rename' }, 'Team Name'), h('div', { class: 'row' }, nameInput, h('button', { type: 'submit', class: 'btn' }, 'Change')));
 
   const status = h('p', { class: 'status' });
   const captainBox = h('div', { class: 'captain-box' });
   const el = h('div', { class: 'lobby' },
-    h('h1', { class: 'big-msg' }, "You're in!"),
+    h('h1', { class: 'big-msg' }, "You're In!"),
     status,
     renameForm,
     captainBox,
-    h('details', { class: 'how' },
-      h('summary', null, 'How to play'),
+    h('details', { class: 'how', open: true },
+      h('summary', null, 'How To Play'),
       h('ol', null,
         h('li', null, 'Everyone answers the question on the TV.'),
         h('li', null, 'Match the most popular answer to win a mince pie.'),
@@ -148,20 +148,21 @@ function lobbyScreen(state, api) {
           onclick: busy(() => api.action('settings', { [field]: v })),
         }, g.settings[field] === v ? '✓ ' + fmt(v) : fmt(v))));
       const items = [
-        h('h2', null, 'Captain controls'),
+        h('h2', null, 'Captain Controls'),
         gamePicker(s, api),
+        themePicker(s, api),
         aiLobbyButtons(s, api),
-        seg('Mince pies to win', 'target', [5, 8, 12], String),
-        seg('Time to answer', 'answerTime', [30, 60, 90, 0], (v) => (v ? `${v}s` : 'Off')),
-        seg('Questions', 'christmas', [false, true], (v) => (v ? 'Christmas only 🎄' : 'All')),
+        seg('Mince Pies To Win', 'target', [5, 8, 12], String),
+        seg('Time To Answer', 'answerTime', [30, 60, 90, 0], (v) => (v ? `${v}s` : 'Off')),
+        seg('Questions', 'christmas', [false, true], (v) => (v ? 'Christmas Only 🎄' : 'All')),
       ];
       if (s.resume) {
         items.push(h('div', { class: 'resume' },
           h('p', null, `A game from earlier can be resumed: ${s.resume.teams.join(', ')}.`),
-          button('↺ Resume last game', busy(() => api.action('resume')), 'primary'),
-          button('Start fresh instead', busy(() => api.action('dismissResume')), 'ghost')));
+          button('↺ Resume Last Game', busy(() => api.action('resume')), 'primary'),
+          button('Start Fresh Instead', busy(() => api.action('dismissResume')), 'ghost')));
       }
-      items.push(button(need ? `Need ${need} more team${need === 1 ? '' : 's'}` : 'Start the game', busy(() => api.action('start')), 'big primary', { disabled: need > 0 }));
+      items.push(button(need ? `Need ${need} More Team${need === 1 ? '' : 's'}` : 'Start The Game', busy(() => api.action('start')), 'big primary', { disabled: need > 0 }));
       items.push(teamList(s, api));
       set(captainBox, ...items);
     },
@@ -182,10 +183,10 @@ function fill(details, items) {
 function teamList(state, api) {
   const others = state.teams.filter((t) => t.id !== state.you?.id);
   if (!others.length) return null;
-  return fill(keptDetails('remove', 'Remove a team', 'remove-teams'), [
+  return fill(keptDetails('remove', 'Remove A Team', 'remove-teams'), [
     h('ul', null, others.map((t) => h('li', null,
       who(t),
-      t.connected ? null : h('span', { class: 'tag away' }, 'away'),
+      t.connected ? null : h('span', { class: 'tag away' }, 'Away'),
       button('Remove', busy(async () => {
         if (confirm(`Remove ${t.name} from the game?`)) await api.action('removeTeam', { teamId: t.id });
       }), 'danger small'),
@@ -214,7 +215,7 @@ function questionScreen(state, api) {
   const input = h('input', {
     id: 'answer', type: 'text', maxlength: MAX_ANSWER, autocomplete: 'off', autocorrect: 'on',
     autocapitalize: 'sentences', spellcheck: true, enterkeyhint: 'done', value: mine.text,
-    placeholder: 'Your answer', 'aria-label': 'Your answer',
+    placeholder: 'Your Answer', 'aria-label': 'Your Answer',
   });
   const counter = h('span', { class: 'counter' });
   const lockBtn = h('button', { type: 'button', class: 'btn big primary lock' });
@@ -258,7 +259,7 @@ function questionScreen(state, api) {
   function paint() {
     input.readOnly = locked;
     input.classList.toggle('locked', locked);
-    lockBtn.textContent = locked ? '✓ Locked in · tap to change' : 'Lock it in';
+    lockBtn.textContent = locked ? '✓ Locked In · Tap To Change' : 'Lock It In';
     lockBtn.classList.toggle('primary', !locked);
     lockBtn.classList.toggle('done', locked);
     note.textContent = locked
@@ -271,7 +272,7 @@ function questionScreen(state, api) {
   const clockTimer = setInterval(() => paintClock(), 250);
   function paintClock() {
     const secs = secondsLeft(deadline);
-    clock.textContent = secs == null ? 'No time limit' : `${secs} second${secs === 1 ? '' : 's'} left`;
+    clock.textContent = secs == null ? 'No Time Limit' : `${secs} second${secs === 1 ? '' : 's'} left`;
     clock.classList.toggle('urgent', secs != null && secs <= 5);
   }
 
@@ -315,7 +316,7 @@ function checkScreen(state, api) {
       const mine = g.myAnswer;
       const head = [
         h('p', { class: 'q-small' }, g.question),
-        h('p', { class: 'kicker' }, 'Your answer'),
+        h('p', { class: 'kicker' }, 'Your Answer'),
         mine && mine.trim() ? h('div', { class: 'slip' }, h('p', { class: 'slip-label' }, mine)) : h('p', { class: 'small' }, 'You didn\'t answer this one.'),
       ];
       if (!s.you?.captain) {
@@ -348,21 +349,21 @@ function checkScreen(state, api) {
             who(teamOf(s, m.teamId)),
             h('span', { class: 'raw' }, `“${m.text}”`),
             gr.members.length > 1
-              ? button('Pull out', busy(() => api.action('split', { teamId: m.teamId })), 'small ghost')
+              ? button('Pull Out', busy(() => api.action('split', { teamId: m.teamId })), 'small ghost')
               : null))));
       });
       set(body, 
         ...head,
-        h('h2', null, 'Check the answers'),
+        h('h2', null, 'Check The Answers'),
         h('p', { class: 'small' }, help),
         h('div', { class: 'groups' }, cards),
         g.blanks.length ? h('p', { class: 'small' }, 'No answer: ' + g.blanks.map((id) => teamName(s, id)).join(', ')) : null,
         h('div', { class: 'row' },
           button('Reset', busy(() => { selectedGroup = null; return api.action('reset'); }), 'ghost'),
-          button('Skip question', busy(async () => {
+          button('Skip Question', busy(async () => {
             if (confirm('Skip this question? Nobody scores.')) await api.action('skip');
           }), 'ghost')),
-        button('Serve the pies', busy(() => api.action('serve')), 'big primary'),
+        button('Serve The Pies', busy(() => api.action('serve')), 'big primary'),
       );
     },
   };
@@ -382,7 +383,7 @@ function scoresScreen(state, api) {
       const lines = [];
       if (got) lines.push(h('p', { class: 'big-msg good' }, h('span', { class: 'pie-row' }, Array.from({ length: got }, () => pie('pie-big'))), `+${got} pie${got > 1 ? 's' : ''}!`));
       else lines.push(h('p', { class: 'big-msg' }, r.topTeams.length ? 'No pie this time.' : NO_TOP[r.noTop] ?? NO_TOP.tie));
-      if (r.topAnswer) lines.push(h('p', null, 'Top answer: ', h('strong', null, r.topAnswer)));
+      if (r.topAnswer) lines.push(h('p', null, 'Top Answer: ', h('strong', null, r.topAnswer)));
       if (r.sproutTo === me && r.sproutFrom !== me) lines.push(h('p', { class: 'sprout-msg' }, sprout('sprout-big'), "You were the odd one out. You've got the Sprout!"));
       else if (r.sproutTo === me && r.streak === 0 && r.sproutFrom === me) lines.push(h('p', { class: 'sprout-msg' }, sprout('sprout-big'), 'Odd one out again: the Sprout stays with you.'));
       else if (r.sproutTo === me) lines.push(h('p', { class: 'sprout-msg' }, sprout('sprout-big'), r.streak === 1 ? 'Top answer once more and you eat the Sprout!' : 'You still have the Sprout.'));
@@ -390,7 +391,7 @@ function scoresScreen(state, api) {
       lines.push(h('p', { class: 'total' }, `You have ${g.scores[me] ?? 0} of ${g.target} mince pies.`));
       if (g.nextSecondHelpings && !r.winner) lines.push(h('p', { class: 'banner' }, 'Next up: Second Helpings!'));
       if (s.you?.captain) {
-        lines.push(button(r.winner ? 'See the winner' : 'Next question', busy(() => api.action('next')), 'big primary'));
+        lines.push(button(r.winner ? 'See The Winner' : 'Next Question', busy(() => api.action('next')), 'big primary'));
       } else {
         lines.push(h('p', { class: 'small wait' }, 'Waiting for the captain…'));
       }
@@ -412,10 +413,10 @@ function winnerScreen(state, api) {
       const place = 1 + Object.values(g.scores).filter((p) => p > mine).length;
       const won = g.winner === me;
       set(body, 
-        won ? h('p', { class: 'big-msg good' }, 'You won! 🎉') : h('p', { class: 'big-msg' }, g.winner ? `${teamName(s, g.winner)} won!` : 'Game over'),
+        won ? h('p', { class: 'big-msg good' }, 'You won! 🎉') : h('p', { class: 'big-msg' }, g.winner ? `${teamName(s, g.winner)} won!` : 'Game Over'),
         h('p', null, `You came ${ordinal(place)} with ${mine} mince pie${mine === 1 ? '' : 's'}.`),
         s.you?.captain
-          ? button('Play again', busy(() => api.action('playAgain')), 'big primary')
+          ? button('Play Again', busy(() => api.action('playAgain')), 'big primary')
           : h('p', { class: 'small wait' }, 'The captain can start another game.'),
       );
     },
@@ -429,18 +430,18 @@ function captainMenu(state, api) {
   if (!state.you?.captain || g.phase === 'lobby') return [];
   const items = [];
   if (g.phase === 'question') {
-    items.push(button('Close answers now', busy(() => api.action('close')), 'ghost'));
-    items.push(button('Skip question', busy(async () => {
+    items.push(button('Close Answers Now', busy(() => api.action('close')), 'ghost'));
+    items.push(button('Skip Question', busy(async () => {
       if (confirm('Skip this question? Nobody scores.')) await api.action('skip');
     }), 'ghost'));
   }
   if (g.phase !== 'winner') {
-    items.push(button('End the game', busy(async () => {
+    items.push(button('End The Game', busy(async () => {
       if (confirm('End the game now? The current leader wins.')) await api.action('end');
     }), 'danger'));
   }
   items.push(teamList(state, api));
-  return [fill(keptDetails('tools', 'Captain tools', 'captain-tools'), items)];
+  return [fill(keptDetails('tools', 'Captain Tools', 'captain-tools'), items)];
 }
 
 const SCREENS = {

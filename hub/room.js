@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createAiPlayer, AI_PERSONAS } from './ai-player.js';
+import { THEMES, THEME_SETTINGS, themeForDate, readThemeSetting, saveThemeSetting } from './theme.js';
 
 const AI_TEAM_COUNT = 2;
 
@@ -51,7 +52,7 @@ export function nameError(name) {
 }
 
 const AI_ACTIONS = new Set(['aiRefresh', 'aiModel', 'aiAlwaysPhi4', 'aiPhi4Choice', 'aiTest', 'addAiTeams', 'removeAiTeams']);
-const HUB_ACTIONS = new Set(['rename', 'removeTeam', 'resume', 'dismissResume', 'pickGame', ...AI_ACTIONS]);
+const HUB_ACTIONS = new Set(['rename', 'removeTeam', 'resume', 'dismissResume', 'pickGame', 'theme', ...AI_ACTIONS]);
 
 export class Room {
   /**
@@ -84,6 +85,7 @@ export class Room {
     this.now = opts.now ?? (() => Date.now());
     this.random = opts.random ?? Math.random;
     this.dataDir = opts.dataDir ?? null;
+    this.themeSetting = readThemeSetting(this.dataDir); // 'auto' or a theme id
     this.captainGraceMs = opts.captainGraceMs ?? 20_000;
     this.minTeamsOverride = opts.minTeams;
     this.maxTeams = Math.min(...this.registry.map((g) => g.maxTeams));
@@ -103,6 +105,12 @@ export class Room {
   /** The current game's minimum, unless overridden (MIN_TEAMS) for testing at home. */
   get minTeams() {
     return this.minTeamsOverride ?? this.module.minTeams;
+  }
+
+  /** The theme on show now: { id, setting, colour, icon }. */
+  get theme() {
+    const id = this.themeSetting === 'auto' ? themeForDate(new Date(this.now())) : this.themeSetting;
+    return { id, setting: this.themeSetting, ...THEMES[id] };
   }
 
   createGame(saved) {
@@ -380,6 +388,7 @@ export class Room {
       gameName: this.module.name,
       games: this.registry.map((g) => ({ id: g.id, name: g.name })),
       joinUrl: this.joinUrl,
+      theme: this.theme,
       teams,
       captainId: this.captainId,
       minTeams: this.minTeams,
@@ -459,6 +468,18 @@ export class Room {
         this.changed();
         return true;
       }
+      case 'theme':
+        if (!captain) return { error: 'Only the captain can do that.' };
+        if (!this.game.isLobby()) return { error: 'The theme can only change in the lobby.' };
+        if (!THEME_SETTINGS.includes(data.theme)) return { error: 'No such theme.' };
+        this.themeSetting = data.theme;
+        try {
+          saveThemeSetting(this.dataDir, data.theme);
+        } catch (e) {
+          console.warn('Could not save the theme:', e.message);
+        }
+        this.changed();
+        return true;
       case 'dismissResume':
         if (!captain) return { error: 'Only the captain can do that.' };
         this.resumable = null;

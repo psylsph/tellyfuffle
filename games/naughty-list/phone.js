@@ -1,10 +1,10 @@
 // The Naughty List: phone view. render(root, state, api) is called with every full state.
-// The phone never shows which button was tapped: after Yes, No or Pass alike it says "Answer in".
+// The phone never shows which button was tapped: after Yes, No or Pass alike it says "Answer In".
 // Yes and No look the same, sound the same and animate the same.
 // Anything for adults lives in client-adult.js, loaded only when the game has that version.
 
 import { h, crown, localDeadline, secondsLeft } from '/js/lib.js';
-import { gamePicker, renameForm, removeTeams, aiLobbyButtons } from '/js/hub-ui.js';
+import { gamePicker, themePicker, renameForm, removeTeams, aiLobbyButtons } from '/js/hub-ui.js';
 
 let frame = null;
 let screen = null;
@@ -120,16 +120,16 @@ function lobbyScreen(state, api) {
   const status = h('p', { class: 'status' });
   const captainBox = h('div', { class: 'captain-box' });
   const el = h('div', { class: 'lobby' },
-    h('h1', { class: 'big-msg' }, "You're in!"),
+    h('h1', { class: 'big-msg' }, "You're In!"),
     h('p', { class: 'small' }, 'One person per phone, please: your answers are yours alone.'),
     status,
     rename.el,
     captainBox,
-    h('details', { class: 'how' },
-      h('summary', null, 'How to play The Naughty List'),
+    h('details', { class: 'how', open: true },
+      h('summary', null, 'How To Play'),
       h('ol', null,
         h('li', null, 'The TV shows a statement: "I have never…"'),
-        h('li', null, 'Answer in secret on your phone: Yes, I have or No, never. Or pass.'),
+        h('li', null, 'Answer in secret on your phone: Yes, I Have or No, Never. Or Pass.'),
         h('li', null, 'The TV shows only how many said yes and no. Never who.'),
         h('li', null, 'If fewer than 4 people answer, the totals stay secret too.')),
       h('p', { class: 'small' }, "We only show totals. If everyone says yes, though, the secret's out!")));
@@ -155,19 +155,20 @@ function lobbyScreen(state, api) {
     const extra = adult && g.adult;
     const start = (extra ? adult.phone.start(s, api, ui, need) : null)
       ?? [
-        button(need ? `Need ${need} more ${need === 1 ? 'person' : 'people'}` : 'Start the game',
+        button(need ? `Need ${need} More ${need === 1 ? 'Person' : 'People'}` : 'Start The Game',
           busy(() => api.action('start')), 'big primary', { disabled: need > 0 }),
         // Force play: start anyway, e.g. alone to read through the statements.
-        need ? button('Force play anyway', busy(() => api.action('start', { force: true })), 'ghost force') : null,
+        need ? button('Force Play Anyway', busy(() => api.action('start', { force: true })), 'ghost force') : null,
       ];
     set(captainBox,
-      h('h2', null, 'Captain controls'),
+      h('h2', null, 'Captain Controls'),
       gamePicker(s, api),
+      themePicker(s, api),
       aiLobbyButtons(s, api),
       s.teams.some((t) => t.bot) ? h('p', { class: 'small' }, "AI teams don't play this one: made-up answers would spoil the totals.") : null,
       extra ? adult.phone.version(s, api, ui) : null,
       seg('Length', 'length', [10, 20, 0], (v) => (v ? String(v) : 'Unlimited')),
-      seg('Time per statement', 'seconds', [20, 40, 0], (v) => (v ? `${v}s` : 'Off')),
+      seg('Time Per Statement', 'seconds', [20, 40, 0], (v) => (v ? `${v}s` : 'Off')),
       start,
       removeTeams(s, api));
   }
@@ -185,7 +186,7 @@ function loadingScreen() {
 // ---- statement ---------------------------------------------------------------------
 
 function statementScreen(state, api) {
-  let changing = false; // "Change answer" tapped: show the buttons again (never the old choice)
+  let changing = false; // "Change Answer" tapped: show the buttons again (never the old choice)
   let deadline = null;
   const head = h('div', { class: 'statement-head' });
   const body = h('div', { class: 'answer-area' });
@@ -202,15 +203,15 @@ function statementScreen(state, api) {
     const g = s.game;
     if (g.responded && !changing) {
       set(body,
-        h('p', { class: 'answer-in', role: 'status' }, 'Answer in'),
+        h('p', { class: 'answer-in', role: 'status' }, 'Answer In'),
         h('p', { class: 'small' }, `${g.answered} of ${g.of} answered`),
-        button('Change answer', () => { changing = true; draw(lastState); }, 'ghost'));
+        button('Change Answer', () => { changing = true; draw(lastState); }, 'ghost'));
       return;
     }
     set(body,
       h('div', { class: 'answer-buttons' },
-        button('Yes, I have', send('yes'), 'answer'),
-        button('No, never', send('no'), 'answer')),
+        button('Yes, I Have', send('yes'), 'answer'),
+        button('No, Never', send('no'), 'answer')),
       button('Pass', send('pass'), 'ghost pass'),
       h('p', { class: 'small' }, `${g.answered} of ${g.of} answered`));
   }
@@ -220,7 +221,7 @@ function statementScreen(state, api) {
     update(s) {
       const g = s.game;
       set(head,
-        h('p', { class: 'kicker' }, g.length ? `${g.number} of ${g.length}` : `Statement ${g.number}`),
+        h('p', { class: 'kicker' }, g.length ? `${g.number} Of ${g.length}` : `Statement ${g.number}`),
         card(g.statement ?? ''),
         g.remainingMs != null ? h('p', { class: 'countdown' }, h('span', { class: 'secs' }, String(Math.ceil(g.remainingMs / 1000))), 's') : null);
       deadline = g.remainingMs != null ? localDeadline(g.remainingMs) : null;
@@ -246,15 +247,15 @@ function resultScreen(state, api) {
     update(s) {
       const g = s.game;
       set(body,
-        h('p', { class: 'kicker' }, g.length ? `${g.number} of ${g.length}` : `Statement ${g.number}`),
+        h('p', { class: 'kicker' }, g.length ? `${g.number} Of ${g.length}` : `Statement ${g.number}`),
         card(g.statement ?? '', 'small'),
         g.tooFew || !g.totals
           ? h('p', { class: 'too-few' }, 'Too few answers to keep it secret')
           : h('div', { class: 'phone-totals' },
-            h('p', null, h('span', { class: 'n' }, String(g.totals.yes)), ' said Yes, I have'),
-            h('p', null, h('span', { class: 'n' }, String(g.totals.no)), ' said No, never')),
+            h('p', null, h('span', { class: 'n' }, String(g.totals.yes)), ' said Yes, I Have'),
+            h('p', null, h('span', { class: 'n' }, String(g.totals.no)), ' said No, Never')),
         s.you?.captain
-          ? button('Next statement', busy(() => api.action('next')), 'big primary')
+          ? button('Next Statement', busy(() => api.action('next')), 'big primary')
           : h('p', { class: 'small wait' }, 'Watch the TV: the captain moves on.'));
     },
   };
@@ -276,8 +277,8 @@ function endScreen(state, api) {
           : h('p', { class: 'small' }, 'Not enough answers to judge anyone this time.'),
         s.you?.captain
           ? [
-            button('Play again', busy(() => api.action('playAgain')), 'big primary'),
-            button('Back to lobby', busy(() => api.action('backToLobby')), 'ghost'),
+            button('Play Again', busy(() => api.action('playAgain')), 'big primary'),
+            button('Back To Lobby', busy(() => api.action('backToLobby')), 'ghost'),
           ]
           : h('p', { class: 'small wait' }, 'The captain can play again or go back to the lobby.'));
     },
@@ -286,7 +287,7 @@ function endScreen(state, api) {
 
 // ---- captain menu ----------------------------------------------------------------------
 
-const tools = h('details', { class: 'captain-tools' }, h('summary', null, 'Captain tools'));
+const tools = h('details', { class: 'captain-tools' }, h('summary', null, 'Captain Tools'));
 
 function captainMenu(state, api) {
   const g = state.game;
@@ -294,12 +295,12 @@ function captainMenu(state, api) {
   const items = [];
   const hide = adult && g.adult ? adult.phone.hide(g, api, ui) : null;
   if (g.phase === 'statement') {
-    items.push(button('Close it now', busy(() => api.action('close')), 'ghost'));
-    items.push(button('Skip this one', busy(() => api.action('skip')), 'ghost'));
+    items.push(button('Close It Now', busy(() => api.action('close')), 'ghost'));
+    items.push(button('Skip This One', busy(() => api.action('skip')), 'ghost'));
   }
-  if (g.phase === 'result') items.push(button('Next statement', busy(() => api.action('next')), 'ghost'));
+  if (g.phase === 'result') items.push(button('Next Statement', busy(() => api.action('next')), 'ghost'));
   if (g.phase !== 'end') {
-    items.push(button('End the game', busy(async () => {
+    items.push(button('End The Game', busy(async () => {
       if (confirm('End the game now and see the verdict?')) await api.action('end');
     }), 'danger'));
   }

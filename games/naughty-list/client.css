@@ -16,7 +16,7 @@
 }
 .statement-card::before {
   content: ''; position: absolute; left: 18px; top: 18px; width: 14px; height: 14px;
-  border-radius: 50%; border: 3px solid var(--cranberry);
+  border-radius: 50%; border: 3px solid var(--accent);
 }
 
 /* ---- TV ------------------------------------------------------------------------ */
@@ -26,7 +26,7 @@
 
 .tv .secret-note {
   font-weight: 800; font-size: calc(2.8 * var(--u)); margin: calc(1.5 * var(--u)) 0;
-  background: var(--paper); border-left: calc(.8 * var(--u)) solid var(--cranberry);
+  background: var(--paper); border-left: calc(.8 * var(--u)) solid var(--accent);
   padding: calc(.8 * var(--u)) calc(1.5 * var(--u)); border-radius: calc(1 * var(--u));
 }
 .tv .nl .lobby-teams li.benched { opacity: .55; }
@@ -41,29 +41,29 @@
 .tv .statement-card::before { left: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); }
 .enter .statement-card { animation: pop .5s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 .tv .statement-foot { display: flex; align-items: center; gap: calc(4 * var(--u)); }
-.tv .answered { font-family: var(--heading); font-size: calc(5 * var(--u)); margin: 0; color: var(--cranberry); }
+.tv .answered { font-family: var(--heading); font-size: calc(5 * var(--u)); margin: 0; color: var(--accent); }
 
 /* Two large bars. Same shape for both; only the label and the length differ. */
 .tv .bars { width: min(100%, calc(140 * var(--u))); display: grid; gap: calc(2.5 * var(--u)); }
 .tv .bar-row { display: grid; grid-template-columns: calc(32 * var(--u)) 1fr calc(12 * var(--u)); align-items: center; gap: calc(2 * var(--u)); }
 .tv .bar-label { font-weight: 800; font-size: calc(4 * var(--u)); text-align: right; }
-.tv .bar-track { height: calc(10 * var(--u)); background: rgba(255, 253, 244, .6); border: 4px solid var(--ink); border-radius: calc(2 * var(--u)); overflow: hidden; }
+.tv .bar-track { height: calc(10 * var(--u)); background: rgba(var(--paper-rgb), .6); border: 4px solid var(--ink); border-radius: calc(2 * var(--u)); overflow: hidden; }
 .tv .bar-fill { height: 100%; width: var(--w); transform-origin: left; }
-.tv .bar-row.yes .bar-fill { background: var(--cranberry); }
+.tv .bar-row.yes .bar-fill { background: var(--accent); }
 .tv .bar-row.no .bar-fill { background: var(--ink); }
 .enter .bar-fill { animation: grow .9s cubic-bezier(.2, .8, .3, 1) backwards; }
 .tv .bar-n { font-family: var(--heading); font-size: calc(9 * var(--u)); line-height: 1; text-align: left; }
-.tv .too-few { font-family: var(--heading); font-size: calc(6 * var(--u)); color: var(--cranberry); margin: 0; }
+.tv .too-few { font-family: var(--heading); font-size: calc(6 * var(--u)); color: var(--accent); margin: 0; }
 
 .tv .cover-msg { font-family: var(--heading); font-size: calc(5.5 * var(--u)); margin: 0; max-width: 80%; }
 .tv .cover-msg.big { font-size: calc(9 * var(--u)); }
 .tv .badge.huge { font-size: calc(7 * var(--u)); padding: .15em .8em; margin: 0; }
-.tv .cover .count { font-family: var(--heading); font-size: calc(6 * var(--u)); color: var(--cranberry); margin: 0; }
+.tv .cover .count { font-family: var(--heading); font-size: calc(6 * var(--u)); color: var(--accent); margin: 0; }
 .tv .hidden-cover { background: var(--paper); border: 4px solid var(--ink); border-radius: calc(3 * var(--u)); }
 
 .tv .awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2.5 * var(--u)); width: 100%; }
 .tv .award { background: var(--paper); border: 4px solid var(--ink); border-radius: calc(2.5 * var(--u)); padding: calc(2 * var(--u)); box-shadow: 0 calc(.8 * var(--u)) 0 var(--ink); }
-.tv .award .kicker { color: var(--cranberry); font-size: calc(2.6 * var(--u)); }
+.tv .award .kicker { color: var(--accent); font-size: calc(2.6 * var(--u)); }
 .tv .award-text { font-family: var(--heading); font-size: calc(3.4 * var(--u)); margin: calc(1 * var(--u)) 0; line-height: 1.15; }
 .tv .award-n { font-weight: 800; margin: 0; font-size: calc(2.6 * var(--u)); }
 .enter .award { animation: rise .45s ease-out backwards; }
@@ -73,17 +73,17 @@
 .tv .meter { width: min(100%, calc(130 * var(--u))); }
 .tv .meter-track { display: flex; align-items: center; gap: calc(2 * var(--u)); margin-top: calc(1 * var(--u)); }
 .tv .meter-end { font-family: var(--heading); font-size: calc(3.6 * var(--u)); }
-.tv .meter-end.bad { color: var(--cranberry); }
+.tv .meter-end.bad { color: var(--accent); }
 .tv .meter-bar {
   flex: 1; height: calc(4 * var(--u)); border: 4px solid var(--ink); border-radius: 999px; position: relative;
-  background: linear-gradient(90deg, var(--paper), var(--pastry) 50%, var(--cranberry));
+  background: linear-gradient(90deg, var(--paper), var(--highlight) 50%, var(--accent));
 }
 .tv .meter-pin {
   position: absolute; top: 50%; left: var(--at); width: calc(5.5 * var(--u)); height: calc(5.5 * var(--u));
   transform: translate(-50%, -50%); border-radius: 50%; background: var(--paper); border: 4px solid var(--ink);
 }
 .enter .meter-pin { animation: slide 1.4s cubic-bezier(.2, .8, .3, 1) .5s backwards; }
-.tv .verdict { font-family: var(--heading); font-size: calc(5.5 * var(--u)); color: var(--cranberry); margin: calc(1.5 * var(--u)) 0 0; }
+.tv .verdict { font-family: var(--heading); font-size: calc(5.5 * var(--u)); color: var(--accent); margin: calc(1.5 * var(--u)) 0 0; }
 .tv .verdict .small { font-family: var(--body, inherit); font-size: calc(2.8 * var(--u)); }
 
 @keyframes grow { from { transform: scaleX(0); } }
@@ -107,8 +107,8 @@
 
 .phone .end { display: flex; flex-direction: column; gap: 10px; }
 .phone .phone-totals p { font-weight: 800; font-size: 20px; margin: 6px 0; }
-.phone .phone-totals .n { font-family: var(--heading); font-size: 36px; color: var(--cranberry); margin-right: 6px; }
-.phone .too-few { font-family: var(--heading); font-size: 24px; color: var(--cranberry); }
+.phone .phone-totals .n { font-family: var(--heading); font-size: 36px; color: var(--accent); margin-right: 6px; }
+.phone .too-few { font-family: var(--heading); font-size: 24px; color: var(--accent); }
 .phone .result .btn.big, .phone .end .btn.big { width: 100%; }
 .phone .captain-menu .btn.hide { width: 100%; background: var(--ink); color: var(--paper); margin-bottom: 10px; }
 .phone .captain-menu > div > .btn.primary { width: 100%; margin-bottom: 10px; }

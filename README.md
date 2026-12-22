@@ -2,6 +2,12 @@
 
 Big-screen party games for the family.
 
+**[Website](https://psylsph.github.io/tellyfuffle/)**
+
+<a href="https://www.buymeacoffee.com/psylsph" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy Me a Coffee" width="217" height="60"></a>
+
+![A question on the TV, with the teams along the bottom](docs/screenshots/tv-question.png)
+
 A self-hosted party game hub. One laptop runs the server and shows the TV page; phones join as controllers over home Wi-Fi. No accounts, no internet needed once installed.
 
 The first game is **Odd Sprout Out**: everyone answers the same question and tries to match the most popular answer. Match it and win a mince pie. Be the only team on your own and you get the Sprout, and you can't win while you hold it. First to eight pies wins.
@@ -23,7 +29,7 @@ npm start
 
 The terminal prints the TV address and the address phones join at, and opens the TV page in your browser. Put that window on the TV (full screen with F11), and tap anywhere once: sound is on by default, but browsers only start it after a tap or key press.
 
-On the phones: scan the QR code, type a team name and tap **Join**. The first team to join is the **captain**: their phone gets the settings, **Start the game** and the controls for each round. Space, Enter or the small **Next** button on the TV also move the game on.
+On the phones: scan the QR code, type a team name and tap **Join**. The first team to join is the **captain**: their phone gets the settings, **Start The Game** and the controls for each round. Space, Enter or the small **Next** button on the TV also move the game on.
 
 ```sh
 npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
@@ -31,25 +37,25 @@ npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
 
 ### Playing on your own: AI teams
 
-When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for both games:
+When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI Teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for both games:
 
 - **Odd Sprout Out:** each AI team asks the model for the answer most British families would give.
 - **Alphabet Stuffing:** each asks for all twelve categories at once, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
 
-They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, so they don't always agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
+They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, so they don't always agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI Teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
 
 The button is greyed out, with the reason, until a model is ready: see AI settings below.
 
-**No model server yet?** With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed, `npm run get-model` downloads Phi-4 Mini (2.5 GB, once) and `npm run phi4` runs it on the CPU at `http://127.0.0.1:8089`. Then start the game with `AI_BASE_URL=http://127.0.0.1:8089 npm start` and switch on **Always use Phi4**.
+**No model server yet?** With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed, `npm run get-model` downloads Phi-4 Mini (2.5 GB, once) and `npm run phi4` runs it on the CPU at `http://127.0.0.1:8089`. Then start the game with `AI_BASE_URL=http://127.0.0.1:8089 npm start` and switch on **Always Use Phi4**.
 
 ### AI settings
 
 AI teams use a model server you already run: **llama.cpp** (`llama-server`, or llama-swap in front of it) or **Open WebUI**. Point the app at it with `AI_BASE_URL` (default `http://localhost:8080`), plus `AI_API_KEY` if it needs a key (Open WebUI usually does: make one under Settings → Account). The app works out which kind of server it is and remembers.
 
-On the captain's phone, in the lobby, tap **⚙ AI settings**:
+On the captain's phone, in the lobby, tap **⚙ AI Settings**:
 
 - **Model**: pick from the server's models. **↻ Refresh** reloads the list.
-- **Always use Phi4**: use a Phi-4 model whatever the drop-down says (your drop-down choice comes back when you switch it off). Phi4 means `PHI4_MODEL` if set, otherwise any model whose ID contains phi4, phi-4, phi_4 or "phi 4". If there are several, you're asked which. If there are none, it says so and uses nothing else.
+- **Always Use Phi4**: use a Phi-4 model whatever the drop-down says (your drop-down choice comes back when you switch it off). Phi4 means `PHI4_MODEL` if set, otherwise any model whose ID contains phi4, phi-4, phi_4 or "phi 4". If there are several, you're asked which. If there are none, it says so and uses nothing else.
 - **Test** sends a tiny request and shows how long the reply took, or what went wrong.
 
 Choices are saved straight away in `data/settings.json` (`/data` in Docker) and kept across restarts. The model calls all come from the server: the API key never reaches a phone or the TV, and isn't logged.
@@ -75,26 +81,26 @@ docker compose up --build        # add -d to run it in the background
 
 The terminal (or `docker compose logs`) prints the TV and phone addresses, as with `npm start`. The container restarts by itself unless you stop it (`docker compose down`). Settings, used questions and saved games live on the `party-data` volume at `/data`, so they survive rebuilds.
 
-It uses **host networking** on purpose: the app can reach a model server on the host's `localhost:8080`, and it sees the laptop's real Wi-Fi address for the QR code. If port 3000 is taken, it moves to the next free port, as `npm start` does; set `PORT` to choose.
+It uses **host networking** on purpose: the app can reach a model server on the host's `localhost:8080`, and it sees the laptop's real Wi-Fi address for the QR code. If port 6100 is taken, it moves to the next free port, as `npm start` does; set `PORT` to choose.
 
 Settings go in the environment, or in a `.env` file next to `compose.yaml`:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `3000` | Port to try first. |
+| `PORT` | `6100` | Port to try first. |
 | `HOST` | found automatically | Address to put in the QR code. |
 | `AI_BASE_URL` | `http://localhost:8080` | The model server for AI teams (llama.cpp or Open WebUI). |
 | `AI_API_KEY` | none | API key for the model server, if it needs one (Open WebUI usually does). Never shown in the browser or the logs. |
-| `PHI4_MODEL` | none | Exact model ID to use for "Always use Phi4", if the automatic match isn't right. |
+| `PHI4_MODEL` | none | Exact model ID to use for "Always Use Phi4", if the automatic match isn't right. |
 
 **Without host networking** (macOS, Windows, or if you'd rather keep the container on a bridge network), publish the port, point the app at the host through `host.docker.internal`, and tell it the laptop's Wi-Fi address for the QR code, because inside a bridge network it can't see it:
 
 ```yaml
 services:
-  party-games:
+  tellyfuffle:
     build: .
     restart: unless-stopped
-    ports: ["3000:3000"]
+    ports: ["6100:6100"]
     extra_hosts: ["host.docker.internal:host-gateway"]
     environment:
       HOST: 192.168.1.20                           # the laptop's Wi-Fi address
@@ -117,19 +123,23 @@ The TV page works in iPad Safari in landscape, mirrored to the TV with AirPlay (
 
 Every TV control works by touch. The **Next** button in the corner does the same as Space or Enter.
 
+### Themes
+
+There are two looks: **Festive** for Christmas and New Year, and **All Year**. On **Auto** (the default) the app is Festive from 1 December to 6 January. The captain can change it with **Theme** in the lobby, and the choice is remembered. The theme only changes the colours, not the questions.
+
 ### Controls on the TV itself
 
 - **Next** (corner), or Space/Enter: moves the game on, like the captain's main button.
-- **🎄 Christmas questions only** (lobby): switches Christmas mode on or off.
-- **■ Stop game** (top right, during a game): tap twice to stop. The final table shows; **Next** goes back to the lobby with the same teams.
+- **🎄 Christmas Questions Only** (lobby): switches Christmas mode on or off.
+- **■ Stop Game** (top right, during a game): tap twice to stop. The final table shows; **Next** goes back to the lobby with the same teams.
 
 When the server restarts, open TV and phone pages reload themselves, so they always run the latest page code.
 
 ## How a round works
 
-1. The TV shows a question. Each team types an answer on their phone and taps **Lock it in**. Answers can be changed until time runs out, and an answer that isn't locked in still counts.
-2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "seven" and "7" as the same). The captain has the final say: tap one group then another to join them, or **Pull out** a team to split it off. **Reset** undoes this.
-3. The captain taps **Serve the pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
+1. The TV shows a question. Each team types an answer on their phone and taps **Lock It In**. Answers can be changed until time runs out, and an answer that isn't locked in still counts.
+2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "seven" and "7" as the same). The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
+3. The captain taps **Serve The Pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
 4. If exactly one team is on its own, it takes the Sprout. A Sprout holder who gives the top answer two questions running eats the Sprout and gets rid of it.
 5. Every fourth question is **Second Helpings**: 2 pies.
 
@@ -137,10 +147,10 @@ The first team to the target (5, 8 or 12 pies) without the Sprout wins. If two t
 
 ## How Alphabet Stuffing works
 
-1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** before starting the clock, then taps **Start the clock** (3, 5 or 10 minutes, set in the lobby; 10 by default). The letter ends early as soon as every connected team is done.
-2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm done** when finished (tap again to keep writing). The round ends when time runs out or every connected team is done. The TV only shows who is done, never answers.
-3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same as …**) or **Pull apart**, and go **Back** to earlier categories.
-4. **Scores.** The captain taps **Confirm scores**: only then are the round's points added. Unique answer 2, shared answer 1 each, blank or rejected 0.
+1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** before starting the clock, then taps **Start The Clock** (3, 5 or 10 minutes, set in the lobby; 10 by default). The letter ends early as soon as every connected team is done.
+2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm Done** when finished (tap again to keep writing). The round ends when time runs out or every connected team is done. The TV only shows who is done, never answers.
+3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same As …**) or **Pull Apart**, and go **Back** to earlier categories.
+4. **Scores.** The captain taps **Confirm Scores**: only then are the round's points added. Unique answer 2, shared answer 1 each, blank or rejected 0.
 
 After the last letter (1, 3 or 5 letters), the highest total wins; ties are joint winners.
 
@@ -148,8 +158,8 @@ After the last letter (1, 3 or 5 letters), the highest total wins; ties are join
 
 ## How The Naughty List works
 
-1. **Lobby.** The captain picks **Length** (10, 20 or unlimited statements) and **Time** (20 s, 40 s or off). Needs 2 people, one per phone (totals only show once 4 have answered); with fewer, the captain can **Force play anyway**, for example alone to read through the statements, which then aren't marked as used. AI teams don't play, since made-up answers would spoil the totals.
-2. **Statement.** The TV shows "I have never…", a countdown and "5 of 7 answered", never *who*. Phones show **Yes, I have**, **No, never** and **Pass**; after tapping, just "Answer in", with **Change answer**. It closes when everyone has answered or time runs out. The captain can **Skip** (no result is shown) or **Close it now**.
+1. **Lobby.** The captain picks **Length** (10, 20 or unlimited statements) and **Time** (20 s, 40 s or off). Needs 2 people, one per phone (totals only show once 4 have answered); with fewer, the captain can **Force Play Anyway**, for example alone to read through the statements, which then aren't marked as used. AI teams don't play, since made-up answers would spoil the totals.
+2. **Statement.** The TV shows "I have never…", a countdown and "5 of 7 answered", never *who*. Phones show **Yes, I Have**, **No, Never** and **Pass**; after tapping, just "Answer In", with **Change Answer**. It closes when everyone has answered or time runs out. The captain can **Skip** (no result is shown) or **Close It Now**.
 3. **Result.** Yes and No totals as two bars. If fewer than 4 people said yes or no, it says "Too few answers to keep it secret" instead. Passes are never counted or mentioned.
 4. **End.** Guiltiest secret, Purest hearts, Room divider and the Naughty List meter, all built from the totals.
 
@@ -163,7 +173,7 @@ After the last letter (1, 3 or 5 letters), the highest total wins; ties are join
 
 Questions live in `games/odd-sprout-out/questions.txt`, one per line, with `#` for comments. Lines starting with `##` begin a section, such as `## Christmas` or `## Food and home`.
 
-**Christmas mode:** in the lobby the captain can set **Questions** to **Christmas only 🎄** on their phone, or anyone can tap **🎄 Christmas questions only** on the TV. Then only questions in sections with "Christmas" in their name come up. To put family in-jokes into Christmas mode, add them under a section such as `## Christmas family in-jokes`. The file is read again at the start of every game, so you can add family in-jokes while the server is running.
+**Christmas mode:** in the lobby the captain can set **Questions** to **Christmas Only 🎄** on their phone, or anyone can tap **🎄 Christmas Questions Only** on the TV. Then only questions in sections with "Christmas" in their name come up. To put family in-jokes into Christmas mode, add them under a section such as `## Christmas family in-jokes`. The file is read again at the start of every game, so you can add family in-jokes while the server is running.
 
 Questions already asked are remembered in `data/used.json` so they don't repeat across evenings; when every question has been used the list starts again. Delete that file to reset it.
 
@@ -171,7 +181,7 @@ Questions already asked are remembered in `data/used.json` so they don't repeat 
 
 **Phones can't connect**
 - The phone must be on the **same Wi-Fi** as the laptop. **Guest networks** usually stop devices from seeing each other ("client isolation" or "AP isolation"). Use the main network, or turn isolation off in the router settings.
-- **Firewall:** the first time you run it, Windows or macOS may ask whether to allow Node to accept incoming connections. Allow it on private networks. On Windows, check that the Wi-Fi is set to a *Private* network. On Linux with `ufw`: `sudo ufw allow 3000/tcp`.
+- **Firewall:** the first time you run it, Windows or macOS may ask whether to allow Node to accept incoming connections. Allow it on private networks. On Windows, check that the Wi-Fi is set to a *Private* network. On Linux with `ufw`: `sudo ufw allow 3000/tcp` (or `6100/tcp` for Docker).
 - **VPN:** a VPN on the laptop or the phone can stop local connections. Turn it off for the evening, or set `HOST` to the laptop's Wi-Fi address.
 - **Wrong address in the QR code:** the terminal lists every address it found. Restart with `HOST=` set to the one on your Wi-Fi.
 - If "localhost" works on the laptop but nothing works from phones, it is almost always one of the above.
@@ -182,7 +192,7 @@ Questions already asked are remembered in `data/used.json` so they don't repeat 
 
 **The captain's phone dies.** After 20 seconds the captain role passes to the team that has been in the game longest.
 
-**The laptop or server restarted.** A snapshot is saved after every scored round. Within 12 hours, the TV lobby offers **Resume last game**; phones reconnect by themselves.
+**The laptop or server restarted.** A snapshot is saved after every scored round. Within 12 hours, the TV lobby offers **Resume Last Game**; phones reconnect by themselves.
 
 **The TV page was refreshed.** It comes straight back to the same screen.
 

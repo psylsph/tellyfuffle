@@ -2,14 +2,17 @@
 # Host networking on purpose (Linux): the app reaches a model server on the host's
 # localhost:8080, and sees the real LAN address for the QR code. See README for a
 # bridge-network alternative.
+name: tellyfuffle
+
 services:
-  party-games:
+  tellyfuffle:
     build: .
-    image: bs-games:latest
+    image: tellyfuffle-party:latest
+    container_name: tellyfuffle
     network_mode: host
     restart: unless-stopped
     environment:
-      PORT: ${PORT:-3000}
+      PORT: ${PORT:-6100}
       HOST: ${HOST:-}
       AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8080}
       AI_API_KEY: ${AI_API_KEY:-}

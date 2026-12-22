@@ -93,8 +93,8 @@ test('"Add 2 AI teams" is offered for exactly one human team, and refused otherw
 
   // No model: shown, but disabled with the reason; the server refuses too.
   ai.ok = false;
-  assert.match(room.viewFor(aid).aiOffer.disabled, /pick one in AI settings/);
-  assert.match(room.action(a, 'addAiTeams').error, /pick one in AI settings/);
+  assert.match(room.viewFor(aid).aiOffer.disabled, /pick one in AI Settings/);
+  assert.match(room.action(a, 'addAiTeams').error, /pick one in AI Settings/);
   ai.ok = true;
   room.destroy();
 });

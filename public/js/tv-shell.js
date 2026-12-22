@@ -1,6 +1,6 @@
 // TV page shell: one stream, keyboard and touch fallbacks, sound, and the active game's view.
 
-import { h, post, stream } from './lib.js';
+import { h, post, stream, applyTheme } from './lib.js';
 import { sound } from './sound.js';
 
 const app = document.getElementById('app');
@@ -63,6 +63,7 @@ stream('/api/events?tv=1', {
     if (seenServerId && state.serverId && state.serverId !== seenServerId) { location.reload(); return; }
     seenServerId = state.serverId;
     lastState = state;
+    applyTheme(state.theme);
     rendering = rendering.then(async () => {
       if (state !== lastState) return; // a newer one is queued
       await loadView(state.gameId);

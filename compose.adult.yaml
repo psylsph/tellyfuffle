@@ -3,7 +3,7 @@
 #     docker compose -f compose.yaml -f compose.adult.yaml up --build -d
 # Without this file, The Naughty List is the family version only.
 services:
-  party-games:
+  tellyfuffle:
     environment:
       ADULT_CONTENT_DIR: /adult
     volumes:

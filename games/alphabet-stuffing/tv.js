@@ -56,7 +56,7 @@ function topBar(state, api) {
   const g = state.game;
   const right = [];
   if (['letter', 'answering', 'review', 'scores'].includes(g.phase)) {
-    right.push(h('span', { class: 'round' }, `Letter ${g.round} of ${g.rounds}`));
+    right.push(h('span', { class: 'round' }, `Letter ${g.round} Of ${g.rounds}`));
     right.push(stopButton(api));
   }
   return h('header', { class: 'tv-top' },
@@ -69,7 +69,7 @@ function stopButton(api) {
   return h('button', {
     type: 'button',
     class: ['btn', 'stop', armed && 'armed'],
-    'aria-label': armed ? 'Tap again to stop the game' : 'Stop the game',
+    'aria-label': armed ? 'Tap Again To Stop The Game' : 'Stop The Game',
     onclick: async (e) => {
       e.currentTarget.blur();
       if (Date.now() < stopArmedUntil) {
@@ -82,12 +82,12 @@ function stopButton(api) {
       if (lastArgs) render(...lastArgs);
       setTimeout(() => { if (lastArgs && Date.now() >= stopArmedUntil) render(...lastArgs); }, 4100);
     },
-  }, armed ? '■ Tap again to stop' : '■ Stop game');
+  }, armed ? '■ Tap Again To Stop' : '■ Stop Game');
 }
 
 function who(team) {
   if (!team) return h('span', { class: 'who gone' }, 'A team that left');
-  return h('span', { class: ['who', !team.connected && 'away'] }, crown(team.colour), h('span', { class: 'name' }, team.name), aiTag(team));
+  return h('span', { class: ['who', !team.connected && 'Away'] }, crown(team.colour), h('span', { class: 'name' }, team.name), aiTag(team));
 }
 
 function letterTile(letter, cls = '') {
@@ -102,12 +102,12 @@ function teamStrip(state) {
     state.teams.map((t) => {
       const status = [];
       if (g.phase === 'answering') {
-        if (!players.has(t.id)) status.push(h('span', { class: 'tag' }, 'next letter'));
+        if (!players.has(t.id)) status.push(h('span', { class: 'tag' }, 'Next Letter'));
         else if (done.has(t.id)) status.push(h('span', { class: 'tag locked' }, '✓ Done'));
         else status.push(h('span', { class: 'tag thinking' }, '…'));
       }
-      if (!t.connected) status.push(h('span', { class: 'tag away' }, 'away'));
-      return h('div', { class: ['chip', !t.connected && 'away', done.has(t.id) && 'is-locked'] },
+      if (!t.connected) status.push(h('span', { class: 'tag away' }, 'Away'));
+      return h('div', { class: ['chip', !t.connected && 'Away', done.has(t.id) && 'is-locked'] },
         crown(t.colour),
         h('span', { class: 'name' }, t.name),
         aiTag(t),
@@ -129,10 +129,10 @@ function lobby(state, api) {
   const captain = state.teams.find((t) => t.captain);
   const controls = [];
   if (!api.sound.enabled) {
-    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn sound on'));
+    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn Sound On'));
   } else {
     controls.push(h('button', { class: 'btn sound on', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.disable(); } },
-      api.sound.ready ? '🔊 Sound is on' : '🔊 Sound on: tap anywhere to start'));
+      api.sound.ready ? '🔊 Sound Is On' : '🔊 Sound On: Tap Anywhere To Start'));
   }
   if (state.resume) {
     controls.push(h('div', { class: 'resume' },
@@ -140,24 +140,24 @@ function lobby(state, api) {
         e.currentTarget.blur();
         const r = await api.action('resume');
         if (!r.ok) api.flash(r.error);
-      } }, '↺ Resume last game'),
+      } }, '↺ Resume Last Game'),
       h('span', { class: 'small' }, [state.resume.gameName, state.resume.teams.join(', ')].filter(Boolean).join(': ')),
-      h('button', { class: 'btn ghost', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.action('dismissResume'); } }, 'Start fresh')));
+      h('button', { class: 'btn ghost', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.action('dismissResume'); } }, 'Start Fresh')));
   }
   return h('div', { class: 'lobby' },
     h('div', { class: 'join-card' },
-      h('p', { class: 'step' }, 'Scan to join'),
+      h('p', { class: 'step' }, 'Scan To Join'),
       h('img', { class: 'qr', src: `${api.qrUrl}?u=${encodeURIComponent(state.joinUrl)}`, alt: 'QR code to join the game' }),
       h('p', { class: 'url' }, state.joinUrl.replace(/^https?:\/\//, '')),
       h('p', { class: 'small' }, 'Same Wi-Fi, then pick a team name.')),
     h('div', { class: 'lobby-side' },
       tvGamePicker(state, api),
-      h('h2', null, n ? `Round the table (${n}/${state.maxTeams})` : 'No teams yet'),
+      h('h2', null, n ? `Round The Table (${n}/${state.maxTeams})` : 'No Teams Yet'),
       h('ul', { class: ['lobby-teams', n > 6 && 'many'] },
-        state.teams.map((t) => h('li', { class: !t.connected && 'away' },
+        state.teams.map((t) => h('li', { class: !t.connected && 'Away' },
           who(t),
           t.captain ? h('span', { class: 'tag captain' }, 'Captain') : null,
-          !t.connected ? h('span', { class: 'tag away' }, 'away') : null))),
+          !t.connected ? h('span', { class: 'tag away' }, 'Away') : null))),
       h('p', { class: 'status' }, need
         ? `Waiting for ${need} more team${need === 1 ? '' : 's'}`
         : captain ? `${captain.name} (captain) starts the game` : 'Ready when you are'),
@@ -170,7 +170,7 @@ function letterView(state) {
   const g = state.game;
   return h('div', { class: 'letter-view' },
     h('div', { class: 'letter-side' },
-      h('p', { class: 'kicker' }, 'Your letter is'),
+      h('p', { class: 'kicker' }, 'Your Letter Is'),
       letterTile(g.letter, 'huge'),
       h('p', { class: 'hint' }, 'The captain can redraw it, then starts the clock.')),
     h('div', { class: 'cats-side' }, h('p', { class: 'kicker' }, 'Categories'), categoryList(g)));
@@ -185,7 +185,7 @@ function answering(state) {
       letterTile(g.letter, 'huge'),
       h('div', { class: 'countdown', role: 'timer' }, h('span', { class: 'secs' }, fmtClock(g.remainingMs))),
       h('p', { class: 'answered' }, `${done} of ${total} done`)),
-    h('div', { class: 'cats-side' }, h('p', { class: 'kicker' }, `Everything starting with ${g.letter}`), categoryList(g)));
+    h('div', { class: 'cats-side' }, h('p', { class: 'kicker' }, `Everything Starting With ${g.letter}`), categoryList(g)));
 }
 
 function fmtClock(ms) {
@@ -204,13 +204,13 @@ function review(state, teams) {
     h('div', { class: 'review-head' },
       letterTile(g.letter),
       h('div', null,
-        h('p', { class: 'kicker' }, `Category ${rv.index + 1} of ${rv.total}`),
+        h('p', { class: 'kicker' }, `Category ${rv.index + 1} Of ${rv.total}`),
         h('p', { class: 'cat-name' }, rv.category.name))),
     h('div', { class: 'answers' }, order.map((r) => {
       const matched = r.status === 'valid' && sizes.get(r.group) > 1;
       const tags = [];
       if (r.status === 'rejected') tags.push(h('span', { class: 'tag' }, r.reason === 'wrong-letter' ? `Not ${g.letter}` : 'Rejected'));
-      if (r.status === 'blank') tags.push(h('span', { class: 'tag' }, 'No answer'));
+      if (r.status === 'blank') tags.push(h('span', { class: 'tag' }, 'No Answer'));
       if (matched) tags.push(h('span', { class: 'tag' }, 'Matched'));
       if (r.same.length) tags.push(h('span', { class: 'tag same' }, 'Same?'));
       return h('div', { class: ['slip', 'answer-slip', r.status !== 'valid' && 'out', matched && 'matched'] },
@@ -255,7 +255,7 @@ function scores(state, teams) {
   const lastRound = g.round >= g.rounds;
   return h('div', { class: 'as-scores' },
     h('div', { class: 'scores-side' },
-      h('p', { class: 'kicker' }, `Letter ${g.letter} scored`),
+      h('p', { class: 'kicker' }, `Letter ${g.letter} Scored`),
       letterTile(g.letter, 'huge'),
       h('p', { class: 'hint' }, lastRound ? 'That was the last letter.' : `Next: letter ${g.round + 1} of ${g.rounds}.`)),
     table(state, teams, { round: true }));
@@ -267,8 +267,8 @@ function winner(state, teams) {
   return h('div', { class: 'winner' },
     h('div', { class: 'champion' },
       ws.length ? h('div', { class: 'crowns' }, ws.map((t) => crown(t.colour, 'crown huge'))) : null,
-      h('p', { class: 'kicker' }, ws.length > 1 ? 'Joint winners' : ws.length ? 'Winners' : 'Game over'),
-      h('p', { class: 'champ-name' }, ws.length ? ws.map(teamLabel).join(' & ') : 'No points scored'),
+      h('p', { class: 'kicker' }, ws.length > 1 ? 'Joint Winners' : ws.length ? 'Winners' : 'Game Over'),
+      h('p', { class: 'champ-name' }, ws.length ? ws.map(teamLabel).join(' & ') : 'No Points Scored'),
       ws.length ? h('p', { class: 'small' }, `${g.totals[ws[0].id] ?? 0} points`) : null),
     table(state, teams),
     h('p', { class: 'hint' }, 'The captain can play again, or pick another game.'));

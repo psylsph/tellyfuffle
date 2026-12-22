@@ -52,7 +52,7 @@ function topBar(state, api) {
     right.push(h('span', { class: 'round' }, `Question ${g.round}`));
   }
   if (g.secondHelpings && ['question', 'check', 'scores'].includes(g.phase)) {
-    right.push(h('span', { class: 'badge helpings' }, pie('pie-inline'), 'Second Helpings: 2 pies'));
+    right.push(h('span', { class: 'badge helpings' }, pie('pie-inline'), 'Second Helpings: 2 Pies'));
   }
   if (g.phase !== 'lobby' && g.phase !== 'winner') {
     right.push(h('span', { class: 'target' }, `First to ${g.target}`, pie('pie-inline')));
@@ -69,7 +69,7 @@ function stopButton(api) {
   return h('button', {
     type: 'button',
     class: ['btn', 'stop', armed && 'armed'],
-    'aria-label': armed ? 'Tap again to stop the game' : 'Stop the game',
+    'aria-label': armed ? 'Tap Again To Stop The Game' : 'Stop The Game',
     onclick: async (e) => {
       e.currentTarget.blur();
       if (Date.now() < stopArmedUntil) {
@@ -82,12 +82,12 @@ function stopButton(api) {
       if (lastArgs) render(...lastArgs);
       setTimeout(() => { if (lastArgs && Date.now() >= stopArmedUntil) render(...lastArgs); }, 4100);
     },
-  }, armed ? '■ Tap again to stop' : '■ Stop game');
+  }, armed ? '■ Tap Again To Stop' : '■ Stop Game');
 }
 
 function crownName(team, extra = {}) {
   if (!team) return h('span', { class: 'who gone' }, 'A team that left');
-  return h('span', { class: ['who', !team.connected && 'away'], ...extra },
+  return h('span', { class: ['who', !team.connected && 'Away'], ...extra },
     crown(team.colour), h('span', { class: 'name' }, team.name), aiTag(team));
 }
 
@@ -100,19 +100,19 @@ function teamStrip(state) {
       const pies = g.scores[t.id] ?? 0;
       const status = [];
       if (g.phase === 'question') {
-        if (!players.has(t.id)) status.push(h('span', { class: 'tag' }, 'next round'));
+        if (!players.has(t.id)) status.push(h('span', { class: 'tag' }, 'Next Round'));
         else if (locked.has(t.id)) status.push(h('span', { class: 'tag locked' }, '✓ In'));
         else status.push(h('span', { class: 'tag thinking' }, '…'));
       }
-      if (!t.connected) status.push(h('span', { class: 'tag away' }, 'away'));
+      if (!t.connected) status.push(h('span', { class: 'tag away' }, 'Away'));
       return h('div', {
-        class: ['chip', !t.connected && 'away', locked.has(t.id) && 'is-locked', g.sprout === t.id && 'has-sprout'],
+        class: ['chip', !t.connected && 'Away', locked.has(t.id) && 'is-locked', g.sprout === t.id && 'has-sprout'],
       },
       crown(t.colour),
       h('span', { class: 'name' }, t.name),
       aiTag(t),
       h('span', { class: 'pies', 'aria-label': `${pies} pies` }, pie('pie-inline'), String(pies)),
-      g.sprout === t.id ? h('span', { class: 'sprout-tag', title: 'Has the Sprout' }, sprout('sprout-inline'), 'Sprout') : null,
+      g.sprout === t.id ? h('span', { class: 'sprout-tag', title: 'Has The Sprout' }, sprout('sprout-inline'), 'Sprout') : null,
       status);
     }));
 }
@@ -139,12 +139,12 @@ function lobby(state, api) {
       const r = await api.action('settings', { christmas: !g.settings.christmas });
       if (!r.ok) api.flash(r.error);
     },
-  }, g.settings.christmas ? '🎄 Christmas questions only: On' : '🎄 Christmas questions only: Off'));
+  }, g.settings.christmas ? '🎄 Christmas Questions Only: On' : '🎄 Christmas Questions Only: Off'));
   if (!api.sound.enabled) {
-    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn sound on'));
+    controls.push(h('button', { class: 'btn sound', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.enable(); api.sound.play('join'); } }, '🔊 Turn Sound On'));
   } else {
     controls.push(h('button', { class: 'btn sound on', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.sound.disable(); } },
-      api.sound.ready ? '🔊 Sound is on' : '🔊 Sound on: tap anywhere to start'));
+      api.sound.ready ? '🔊 Sound Is On' : '🔊 Sound On: Tap Anywhere To Start'));
   }
   if (state.resume) {
     const mins = Math.max(1, Math.round((Date.now() - state.resume.savedAt) / 60000));
@@ -153,32 +153,32 @@ function lobby(state, api) {
         e.currentTarget.blur();
         const r = await api.action('resume');
         if (!r.ok) api.flash(r.error);
-      } }, '↺ Resume last game'),
+      } }, '↺ Resume Last Game'),
       h('span', { class: 'small' }, `${state.resume.teams.join(', ')} · saved ${mins < 90 ? mins + ' min' : Math.round(mins / 60) + ' h'} ago`),
-      h('button', { class: 'btn ghost', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.action('dismissResume'); } }, 'Start fresh'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: (e) => { e.currentTarget.blur(); api.action('dismissResume'); } }, 'Start Fresh'),
     ));
   }
 
   return h('div', { class: 'lobby' },
     h('div', { class: 'join-card' },
-      h('p', { class: 'step' }, 'Scan to join'),
+      h('p', { class: 'step' }, 'Scan To Join'),
       qr,
       h('p', { class: 'url' }, state.joinUrl.replace(/^https?:\/\//, '')),
       h('p', { class: 'small' }, 'Same Wi-Fi, then pick a team name.'),
     ),
     h('div', { class: 'lobby-side' },
       tvGamePicker(state, api),
-      h('h2', null, n ? `Round the table (${n}/${state.maxTeams})` : 'No teams yet'),
+      h('h2', null, n ? `Round The Table (${n}/${state.maxTeams})` : 'No Teams Yet'),
       h('ul', { class: ['lobby-teams', n > 6 && 'many'] },
-        state.teams.map((t) => h('li', { class: !t.connected && 'away' },
+        state.teams.map((t) => h('li', { class: !t.connected && 'Away' },
           crownName(t),
           t.captain ? h('span', { class: 'tag captain' }, 'Captain') : null,
-          !t.connected ? h('span', { class: 'tag away' }, 'away') : null,
+          !t.connected ? h('span', { class: 'tag away' }, 'Away') : null,
         )),
       ),
       h('p', { class: 'status' }, status),
       h('p', { class: 'settings' }, `First to ${g.settings.target} mince pies · `,
-        g.settings.answerTime ? `${g.settings.answerTime} seconds to answer` : 'No time limit',
+        g.settings.answerTime ? `${g.settings.answerTime} seconds to answer` : 'No Time Limit',
         g.settings.christmas ? ' · Christmas questions only 🎄' : '',
         state.games?.length > 1 ? ' · tap a game above, or the captain picks on their phone' : ''),
       h('div', { class: 'controls' }, controls),
@@ -196,7 +196,7 @@ function question(state) {
     h('div', { class: 'q-foot' },
       g.remainingMs != null
         ? h('div', { class: 'countdown', role: 'timer', 'aria-live': 'off' }, h('span', { class: 'secs' }, String(Math.ceil(g.remainingMs / 1000))), h('span', { class: 'unit' }, 'sec'))
-        : h('div', { class: 'countdown off' }, h('span', { class: 'unit' }, 'No time limit')),
+        : h('div', { class: 'countdown off' }, h('span', { class: 'unit' }, 'No Time Limit')),
       h('p', { class: 'answered' }, `${locked} of ${total} locked in`),
     ),
   );
@@ -231,7 +231,7 @@ function scores(state, teams) {
   const items = [];
   if (r.topTeams.length) {
     items.push(h('div', { class: 'top-answer' },
-      h('p', { class: 'kicker' }, 'Top answer'),
+      h('p', { class: 'kicker' }, 'Top Answer'),
       h('div', { class: 'slip winner-slip' }, h('p', { class: 'slip-label' }, r.topAnswer)),
       h('p', { class: 'awarded' },
         h('span', { class: 'pie-row' }, Array.from({ length: r.pies }, () => pie('pie-big'))),
@@ -240,7 +240,7 @@ function scores(state, teams) {
     ));
   } else {
     items.push(h('div', { class: 'top-answer none' },
-      h('p', { class: 'kicker' }, 'No top answer'),
+      h('p', { class: 'kicker' }, 'No Top Answer'),
       h('p', { class: 'awarded' }, NO_TOP[r.noTop] ?? NO_TOP.tie)));
   }
   items.push(sproutNews(r, teams));
@@ -285,7 +285,7 @@ function leaderboard(state, teams, limit = 12) {
       return h('li', { class: [g.winner === t.id && 'champ'] },
         h('span', { class: 'place' }, ordinal(place)),
         crownName(t),
-        g.sprout === t.id ? h('span', { class: 'sprout-tag icon', title: 'Has the Sprout', 'aria-label': 'Has the Sprout' }, sprout('sprout-inline')) : null,
+        g.sprout === t.id ? h('span', { class: 'sprout-tag icon', title: 'Has The Sprout', 'aria-label': 'Has The Sprout' }, sprout('sprout-inline')) : null,
         h('span', { class: 'pies' }, pie('pie-inline'), String(pies)));
     }));
 }
@@ -297,10 +297,10 @@ function winner(state, teams) {
     w
       ? h('div', { class: 'champion' },
         crown(w.colour, 'crown huge'),
-        h('p', { class: 'kicker' }, 'Pie champions'),
+        h('p', { class: 'kicker' }, 'Pie Champions'),
         h('p', { class: 'champ-name' }, teamLabel(w)),
         h('p', { class: 'small' }, `${g.scores[w.id] ?? 0} mince pies, and no Sprout in sight.`))
-      : h('div', { class: 'champion' }, h('p', { class: 'champ-name' }, 'Game over'), h('p', { class: 'small' }, 'No outright winner this time.')),
+      : h('div', { class: 'champion' }, h('p', { class: 'champ-name' }, 'Game Over'), h('p', { class: 'small' }, 'No outright winner this time.')),
     leaderboard(state, teams),
     h('p', { class: 'hint' }, 'The captain can play again with the same teams.'),
   );

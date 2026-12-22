@@ -4,3 +4,5 @@ models/
 *.tmp
 .env
 content/adult/
+PLAN-2027.md
+REVIEW-COMMENTS.md

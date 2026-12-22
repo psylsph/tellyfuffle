@@ -26,14 +26,21 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
-  --sprout-bg: #DFE8B8;
-  --ink: #1F3A1C;
-  --cranberry: #B3193F;
-  --pastry: #E0A458;
-  --paper: #FFFDF4;
-  --paper-shade: #F3EED9;
-  --leaf: #6E9A2F;
-  --muted: #4A5E45;
+  /* All Year: warm stone, slate and blue. [data-theme="festive"] below replaces these.
+     --bg must match the theme's colour in hub/theme.js. */
+  --bg: #ECE9E4;
+  --ink: #232E3C;
+  --ink-rgb: 35, 46, 60;
+  --accent: #1D5C9E;
+  --accent-rgb: 29, 92, 158;
+  --highlight: #F2B441;
+  --highlight-rgb: 242, 180, 65;
+  --paper: #FFFFFF;
+  --paper-rgb: 255, 255, 255;
+  --paper-shade: #E3E6EA;
+  --muted: #505A67;
+  /* Errors, warnings, time running out, and anything destructive: the same in every theme. */
+  --danger: #B3193F;
   --heading: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* A torn edge along the top and bottom, like a cracker-joke slip. */
@@ -41,10 +48,25 @@
     100% 95%, 96% 100%, 91% 94%, 85% 99%, 79% 95%, 73% 100%, 67% 94%, 61% 99%, 55% 95%, 49% 100%, 43% 94%, 37% 99%, 31% 95%, 25% 100%, 19% 94%, 14% 99%, 9% 95%, 4% 100%, 0% 94%);
 }
 
+/* Festive: midnight blue, cranberry and gold on champagne, for Christmas and New Year. */
+[data-theme="festive"] {
+  --bg: #F6E3D4;
+  --ink: #1C2447;
+  --ink-rgb: 28, 36, 71;
+  --accent: #B3193F;
+  --accent-rgb: 179, 25, 63;
+  --highlight: #EBB63F;
+  --highlight-rgb: 235, 182, 63;
+  --paper: #FFFDF8;
+  --paper-rgb: 255, 253, 248;
+  --paper-shade: #F3E8DC;
+  --muted: #555A78;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: var(--sprout-bg);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--body);
   -webkit-font-smoothing: antialiased;
@@ -69,24 +91,25 @@ button { font: inherit; color: inherit; }
 }
 .btn:active { transform: translateY(.15em); box-shadow: 0 .05em 0 var(--ink); }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.btn.primary { background: var(--cranberry); color: #fff; }
+.btn.primary { background: var(--accent); color: #fff; }
 .btn.ghost { background: transparent; box-shadow: none; }
-.btn.danger { background: var(--paper); color: var(--cranberry); border-color: var(--cranberry); box-shadow: 0 .2em 0 var(--cranberry); }
-.btn:focus-visible { outline: 4px solid var(--cranberry); outline-offset: 3px; }
+.btn.danger { background: var(--paper); color: var(--danger); border-color: var(--danger); box-shadow: 0 .2em 0 var(--danger); }
+.btn:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
 
 .slip {
   background: var(--paper);
   clip-path: var(--torn);
   padding: 1.1em 1.2em;
   position: relative;
-  filter: drop-shadow(0 2px 0 rgba(31, 58, 28, .25));
+  filter: drop-shadow(0 2px 0 rgba(var(--ink-rgb), .25));
 }
 .slip::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, transparent 0 1.6em, rgba(179, 25, 63, .07) 1.6em calc(1.6em + 1px));
+  background: repeating-linear-gradient(0deg, transparent 0 1.6em, rgba(var(--accent-rgb), .07) 1.6em calc(1.6em + 1px));
 }
 .slip-label { font-weight: 800; margin: 0; overflow-wrap: anywhere; }
 
+.ink-line { stroke: var(--ink); }
 .crown { width: 1.5em; height: 1.05em; flex: none; vertical-align: middle; }
 .crown.huge { width: 6em; height: 4.2em; }
 .who { display: inline-flex; align-items: center; gap: .3em; font-weight: 700; }
@@ -97,11 +120,11 @@ button { font: inherit; color: inherit; }
 .pies { display: inline-flex; align-items: center; gap: .2em; font-weight: 800; }
 .sprout-tag { display: inline-flex; align-items: center; gap: .2em; font-weight: 800; color: #2D5016; background: #C7DD94; border: 2px solid var(--ink); border-radius: 999px; padding: 0 .5em 0 .2em; }
 .tag { display: inline-block; font-weight: 800; font-size: .8em; border-radius: 999px; padding: .05em .55em; border: 2px solid var(--ink); background: var(--paper); }
-.tag.captain { background: var(--pastry); }
+.tag.captain { background: var(--highlight); }
 .tag.ai { background: var(--ink); color: var(--paper); margin-left: .3em; vertical-align: middle; }
 .tag.away { border-style: dashed; background: transparent; }
 .tag.locked { background: var(--ink); color: var(--paper); }
-.banner { font-family: var(--heading); color: var(--cranberry); margin: 0; }
+.banner { font-family: var(--heading); color: var(--accent); margin: 0; }
 .kicker { text-transform: uppercase; letter-spacing: .12em; font-weight: 800; margin: 0; color: var(--muted); }
 .small { color: var(--muted); }
 .connecting { text-align: center; font-weight: 700; margin-top: 30vh; }

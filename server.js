@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import qrcode from 'qrcode-generator';
 import { Room } from './hub/room.js';
+import { themePage } from './hub/theme.js';
 import { games } from './games/index.js';
 import { adultStatementsFile } from './hub/adult.js';
 import { AiService } from './hub/ai.js';
@@ -206,8 +207,8 @@ export async function startServer(opts = {}) {
     const p = url.pathname;
     try {
       if (req.method === 'GET' || req.method === 'HEAD') {
-        if (p === '/' || p === '/index.html') return serveFile(res, path.join(PUBLIC, 'index.html'));
-        if (p === '/join' || p === '/join/' || p === '/join.html') return serveFile(res, path.join(PUBLIC, 'join.html'));
+        if (p === '/' || p === '/index.html') return servePage(res, 'index.html');
+        if (p === '/join' || p === '/join/' || p === '/join.html') return servePage(res, 'join.html');
         if (p === '/api/events') return openStream(req, res, url);
         if (p === '/api/health') return sendJson(res, 200, { ok: true });
         if (p === '/api/qr.svg') return send(res, 200, qrSvg(room.joinUrl), TYPES['.svg']);
@@ -253,6 +254,12 @@ export async function startServer(opts = {}) {
       if (!res.headersSent) sendJson(res, 500, { error: 'Something went wrong.' });
     }
   });
+
+  /** The TV or phone page, in the current theme. */
+  function servePage(res, name) {
+    const html = fs.readFileSync(path.join(PUBLIC, name), 'utf8');
+    send(res, 200, themePage(html, room.theme.id), TYPES['.html'], { 'Cache-Control': 'no-cache' });
+  }
 
   function openStream(req, res, url) {
     const isTv = url.searchParams.get('tv') === '1';
@@ -311,7 +318,7 @@ export async function startServer(opts = {}) {
     }
   }
   if (!candidates.length && !host) log('  No network address found: are you connected to Wi-Fi?');
-  if (room.resumable) log('  A recent game was found: the TV lobby offers "Resume last game".');
+  if (room.resumable) log('  A recent game was found: the TV lobby offers "Resume Last Game".');
   log('  Press Ctrl+C to stop.');
   log('');
 

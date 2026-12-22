@@ -7,7 +7,7 @@ Use original wording and art, in the hub's existing visual style.
 ## 1. How it plays
 
 1. The TV shows a statement: "I have never re-wrapped a present and given it to someone else."
-2. Every phone shows two buttons: **Yes, I have** and **No, never**.
+2. Every phone shows two buttons: **Yes, I Have** and **No, Never**.
 3. When everyone has answered, or time runs out, the TV shows the totals: **Yes 4, No 3**.
 4. The room argues about who it was. The captain taps **Next**.
 
@@ -26,10 +26,10 @@ The buttons use these full labels everywhere, because a plain Yes or No to "I ha
 **Rules for Naughty**
 - Nice is always the default. The choice is never remembered between games.
 - The captain confirms "Everyone playing is 18 or over" before it starts.
-- Each phone then shows "Adults only" with **I'm 18+, count me in** and **Sit this one out**. This applies to late joiners too.
+- Each phone then shows "Adults Only" with **I'm 18+, Count Me In** and **Sit This One Out**. This applies to late joiners too.
 - Phones sitting out see a neutral waiting screen with no statements.
-- The TV shows an "Adults only" badge throughout, and a cover screen until the captain taps **Start**.
-- The captain has a **Hide screen** button that covers the TV at once, for when a child walks in. Tapping it again brings the game back.
+- The TV shows an "Adults Only" badge throughout, and a cover screen until the captain taps **Start**.
+- The captain has a **Hide Screen** button that covers the TV at once, for when a child walks in. Tapping it again brings the game back.
 - Load only the chosen file. A Nice game must never contain a Naughty statement.
 
 **Content limits, both versions:** nothing about non-consensual acts, abuse, self-harm, eating or weight, serious crime, or protected characteristics. Naughty is suggestive, never explicit.
@@ -50,7 +50,7 @@ Players: 2 to 12 phones, **one person per phone**. Say so in the lobby. The capt
 |---|---|---|
 | statement | Statement, countdown, "5 of 7 answered" | Two answer buttons and **Pass** |
 | result | Yes and No totals as two large bars | The same totals |
-| end | Summary (section 6) | **Play again** or **Back to lobby** |
+| end | Summary (section 6) | **Play Again** or **Back To Lobby** |
 
 - Everyone can change their answer until the statement closes.
 - The statement closes when all connected players have answered or passed, or when time runs out.
@@ -66,7 +66,7 @@ This is the point of the game, so treat these as hard requirements.
 4. The captain sees exactly what everyone else sees.
 5. Hold individual answers in memory only while the statement is open. When it closes, save the totals and delete the answers.
 6. Never write individual answers to logs, snapshots or disk.
-7. After tapping, the phone shows "Answer in", with no sign of which button was chosen. **Change answer** brings back both buttons, again without showing the earlier choice. Both buttons look equally prominent.
+7. After tapping, the phone shows "Answer In", with no sign of which button was chosen. **Change Answer** brings back both buttons, again without showing the earlier choice. Both buttons look equally prominent.
 8. No sound, vibration or animation may differ between Yes and No.
 9. **Pass** and unanswered are treated the same. They are left out of the totals and never mentioned on the TV.
 10. If fewer than 4 people gave an answer, show "Too few answers to keep it secret" instead of totals.
@@ -76,9 +76,9 @@ This is the point of the game, so treat these as hard requirements.
 ## 6. End summary
 
 Built only from the saved totals:
-- **Guiltiest secret:** the statement with the highest share of Yes
-- **Purest hearts:** the statement with the lowest share of Yes
-- **Room divider:** the statement closest to half and half
+- **Guiltiest Secret:** the statement with the highest share of Yes
+- **Purest Hearts:** the statement with the lowest share of Yes
+- **Room Divider:** the statement closest to half and half
 - **Verdict:** the overall share of Yes, as a Naughty List meter
 
 Break ties at random. Leave out statements that had too few answers.

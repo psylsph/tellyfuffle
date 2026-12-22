@@ -241,7 +241,7 @@ export class AiService {
       return p.model ? { model: p.model, reason: null } : { model: null, reason: p.error };
     }
     const m = this.settings.model;
-    if (!m) return { model: null, reason: 'No model chosen yet: pick one in AI settings.' };
+    if (!m) return { model: null, reason: 'No model chosen yet: pick one in AI Settings.' };
     if (!this.models.includes(m)) return { model: null, reason: this.missingWarning() };
     return { model: m, reason: null };
   }

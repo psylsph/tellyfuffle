@@ -48,6 +48,24 @@ export function gamePicker(state, api) {
     }));
 }
 
+const THEME_CHOICES = [['auto', 'Auto'], ['festive', 'Festive'], ['all-year', 'All Year']];
+
+/** Captain only, lobby only: the look of the TV and every phone. Auto follows the date. */
+export function themePicker(state, api) {
+  if (!state.you?.captain || !state.theme) return null;
+  return h('fieldset', { class: 'seg' },
+    h('legend', null, 'Theme'),
+    THEME_CHOICES.map(([id, name]) => {
+      const on = id === state.theme.setting;
+      return h('button', {
+        type: 'button',
+        class: ['btn', 'seg-btn', on && 'on'],
+        'aria-pressed': String(on),
+        onclick: busy(() => (on ? null : api.action('theme', { theme: id }))),
+      }, on ? '✓ ' + name : name);
+    }));
+}
+
 /**
  * A rename form whose text box is never overwritten while it has focus.
  * Returns { el, update(state) }.
@@ -66,7 +84,7 @@ export function renameForm(api) {
       const r = await api.action('rename', { name: input.value });
       if (r.ok) { input.blur(); api.toast('Name changed.'); }
     },
-  }, h('label', { for: 'rename' }, 'Team name'),
+  }, h('label', { for: 'rename' }, 'Team Name'),
   h('div', { class: 'row' }, input, h('button', { type: 'submit', class: 'btn' }, 'Change')));
   return {
     el,
@@ -74,16 +92,16 @@ export function renameForm(api) {
   };
 }
 
-const keptRemove = h('details', { class: 'remove-teams' }, h('summary', null, 'Remove a team'));
+const keptRemove = h('details', { class: 'remove-teams' }, h('summary', null, 'Remove A Team'));
 
-/** The captain's "Remove a team" list. The same element is reused so it stays open. */
+/** The captain's "Remove A Team" list. The same element is reused so it stays open. */
 export function removeTeams(state, api) {
   const others = state.teams.filter((t) => t.id !== state.you?.id);
   if (!state.you?.captain || !others.length) return null;
   keptRemove.replaceChildren(keptRemove.firstChild, h('ul', null, others.map((t) => h('li', null,
     h('span', { class: 'who' }, crown(t.colour), h('span', { class: 'name' }, t.name)),
     aiTag(t),
-    t.connected ? null : h('span', { class: 'tag away' }, 'away'),
+    t.connected ? null : h('span', { class: 'tag away' }, 'Away'),
     h('button', {
       type: 'button',
       class: 'btn danger small',
@@ -98,8 +116,8 @@ export function removeTeams(state, api) {
 // ---- AI settings (captain only, opened from the lobby) -----------------------------------
 
 /**
- * The captain's lobby buttons for AI: "Add 2 AI teams" when the server offers it (exactly one
- * human team), disabled with the reason if no model is ready; "Remove AI teams"; "AI settings".
+ * The captain's lobby buttons for AI: "Add 2 AI Teams" when the server offers it (exactly one
+ * human team), disabled with the reason if no model is ready; "Remove AI Teams"; "AI Settings".
  */
 export function aiLobbyButtons(state, api) {
   if (!state.you?.captain) return null;
@@ -109,7 +127,7 @@ export function aiLobbyButtons(state, api) {
     items.push(h('button', {
       type: 'button', class: 'btn big add-ai', disabled: !!offer.disabled,
       onclick: busy(() => api.action('addAiTeams')),
-    }, '🤖 Add 2 AI teams'));
+    }, '🤖 Add 2 AI Teams'));
     if (offer.disabled) items.push(h('p', { class: 'ai-warning' }, offer.disabled));
     else items.push(h('p', { class: 'small' }, 'Playing on your own? Two AI teams can join you.'));
   }
@@ -117,10 +135,10 @@ export function aiLobbyButtons(state, api) {
     items.push(h('button', {
       type: 'button', class: 'btn small',
       onclick: busy(() => api.action('removeAiTeams')),
-    }, 'Remove AI teams'));
+    }, 'Remove AI Teams'));
   }
   if (state.ai) {
-    items.push(h('button', { type: 'button', class: 'btn ghost small', onclick: () => api.openAiSettings?.() }, '⚙ AI settings'));
+    items.push(h('button', { type: 'button', class: 'btn ghost small', onclick: () => api.openAiSettings?.() }, '⚙ AI Settings'));
   }
   return items.length ? h('div', { class: 'ai-lobby' }, items) : null;
 }
@@ -159,12 +177,12 @@ export function aiSettingsPanel(api, onClose) {
 
   const el = h('section', { class: 'ai-panel', 'aria-labelledby': 'ai-title' },
     h('div', { class: 'ai-head' },
-      h('h1', { id: 'ai-title' }, 'AI settings'),
+      h('h1', { id: 'ai-title' }, 'AI Settings'),
       h('button', { type: 'button', class: 'btn primary small', onclick: () => onClose() }, 'Done')),
     status,
     h('label', { for: 'ai-model', class: 'field-label' }, 'Model'),
     h('div', { class: 'row' }, select, refresh),
-    h('label', { class: 'switch', for: 'ai-phi4' }, phiSwitch, h('span', { class: 'track', 'aria-hidden': 'true' }), h('span', null, 'Always use Phi4')),
+    h('label', { class: 'switch', for: 'ai-phi4' }, phiSwitch, h('span', { class: 'track', 'aria-hidden': 'true' }), h('span', null, 'Always Use Phi4')),
     phiInfo,
     warning,
     inUse,
