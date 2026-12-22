@@ -95,6 +95,14 @@ const EFFECTS = {
     tone(t + 0.12, NOTE(72), 0.12, { type: 'square', gain: 0.1 });
     tone(t + 0.24, NOTE(79), 0.3, { type: 'triangle', gain: 0.2 });
   },
+  // Noisy Yes, on phones: three rising squeals, loud enough for a phone speaker.
+  squeal: (t) => {
+    [0, 0.45, 0.9].forEach((at, i) => {
+      const top = 1500 + i * 350;
+      tone(t + at, 650, 0.4, { type: 'sawtooth', gain: 0.8, slideTo: top });
+      tone(t + at, 660, 0.4, { type: 'square', gain: 0.4, slideTo: top * 1.01 });
+    });
+  },
   winner: (t) => {
     const seq = [[67, 0.15], [72, 0.15], [76, 0.15], [79, 0.3], [76, 0.15], [79, 0.7]];
     let at = t;

@@ -1,4 +1,4 @@
-// The Naughty List game module, as registered with the hub. See SPEC-naughty-list.md.
+// The Naughty List game module, as registered with the hub. See AGENTS.md.
 // The adults-only version needs ctx.adultContentDir (from ADULT_CONTENT_DIR); without it the game
 // is the family version only.
 

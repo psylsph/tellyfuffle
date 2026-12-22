@@ -113,3 +113,18 @@
 .phone .captain-menu .btn.hide { width: 100%; background: var(--ink); color: var(--paper); margin-bottom: 10px; }
 .phone .captain-menu > div > .btn.primary { width: 100%; margin-bottom: 10px; }
 .phone .btn.force { width: 100%; margin-top: 8px; }
+
+/* ---- Noisy Yes ------------------------------------------------------------------ */
+
+.badge.noisy { background: var(--highlight); }
+.phone .noisy-note { background: var(--highlight); border: 3px solid var(--ink); border-radius: 14px; padding: 10px 14px; font-weight: 700; text-align: left; margin: 14px 0; }
+.phone .notice .btn.big, .phone .result .btn.squeal { width: 100%; }
+.phone .result .btn.squeal { background: var(--highlight); }
+/* Three slow flashes: under the three-a-second limit for photosensitivity. With reduced motion
+   it is a steady colour instead. */
+.squeal-flash {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
+  background: var(--danger); color: #fff; font: 400 64px/1.05 var(--heading); padding: 20px;
+  animation: squeal-flash .8s steps(1) 3;
+}
+@keyframes squeal-flash { 0% { background: var(--danger); color: #fff; } 50% { background: var(--highlight); color: var(--ink); } }

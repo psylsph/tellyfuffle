@@ -1,6 +1,8 @@
 // The Naughty List: phone view. render(root, state, api) is called with every full state.
 // The phone never shows which button was tapped: after Yes, No or Pass alike it says "Answer In".
 // Yes and No look the same, sound the same and animate the same.
+// Noisy Yes changes that, on purpose: once a result is in, the captain can make every phone that
+// said yes squeal. Everyone is told before they answer.
 // Anything for adults lives in client-adult.js, loaded only when the game has that version.
 
 import { h, crown, localDeadline, secondsLeft } from '/js/lib.js';
@@ -13,6 +15,12 @@ let clockTimer = null;
 let adult = null; // client-adult.js, once loaded
 let adultLoading = null;
 let lastArgs = null;
+let sound = null; // only loaded with Noisy Yes on
+let soundLoading = null;
+let heard = null; // { number, squeal }: the last state seen, so each press plays once
+
+/** Shown wherever players must be told about Noisy Yes. */
+const NOISY_NOTICE = 'Noisy Yes is on. If you answer yes, the captain can make your phone give you away.';
 
 loadCss();
 
@@ -22,8 +30,36 @@ function loadAdult() {
     .catch(() => { adultLoading = null; });
 }
 
+function loadSound() {
+  soundLoading ??= import('/js/sound.js').then((m) => { sound = m.sound; }).catch(() => { soundLoading = null; });
+}
+
+/** Browsers only allow sound after a tap. Called from every answer button alike. */
+function unlockSound(g) {
+  if (g.noisy) sound?.enable();
+}
+
+/**
+ * Squeal once per press. The first state after the page loads only sets the starting point, so a
+ * refreshed phone never repeats an old one.
+ */
+function checkSqueal(g) {
+  const now = { number: g.number ?? 0, squeal: g.squeal ?? 0 };
+  const before = heard;
+  heard = now;
+  if (!before || !now.squeal) return;
+  if (before.number === now.number && before.squeal >= now.squeal) return;
+  sound?.play('squeal');
+  navigator.vibrate?.([250, 100, 250, 100, 500]);
+  document.querySelector('.squeal-flash')?.remove();
+  const el = h('div', { class: 'squeal-flash', role: 'alert' }, 'It Was Me!');
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
 export function render(root, state, api) {
   lastArgs = [root, state, api];
+  if (state.game.noisy) loadSound();
   if (state.game.adult && !adult) loadAdult();
   if (!frame || !root.contains(frame.el)) {
     frame = buildFrame();
@@ -43,12 +79,14 @@ export function render(root, state, api) {
   updateHeader(state);
   screen.update(state);
   set(frame.captain, captainMenu(state, api));
+  checkSqueal(g);
 }
 
 /** Which screen this phone shows. Phones not playing never get a statement screen. */
 function screenFor(g) {
   if (g.phase === 'lobby') return 'lobby';
   if (g.adult && g.phase !== 'end' && !adult) return 'loading';
+  if (g.phase === 'notice' || g.needsNotice) return 'notice';
   if (g.adultsOnly && g.consent == null) return 'consent';
   if (!g.eligible) return 'sittingOut';
   if (g.phase === 'consent') return 'waitingToBegin';
@@ -60,6 +98,8 @@ const ui = {
   button: (...a) => button(...a),
   busy: (fn) => busy(fn),
   set: (...a) => set(...a),
+  noisyNotice: (g) => noisyNotice(g),
+  unlockSound: (g) => unlockSound(g),
   rerender: () => { if (lastArgs) render(...lastArgs); },
   seg: null, // set by the lobby, which knows the settings
 };
@@ -109,6 +149,10 @@ function busy(fn) {
   };
 }
 
+function noisyNotice(g) {
+  return g.noisy ? h('p', { class: 'noisy-note' }, '📣 ', NOISY_NOTICE) : null;
+}
+
 function card(text, cls = '') {
   return h('blockquote', { class: 'statement-card ' + cls }, text);
 }
@@ -119,24 +163,39 @@ function lobbyScreen(state, api) {
   const rename = renameForm(api);
   const status = h('p', { class: 'status' });
   const captainBox = h('div', { class: 'captain-box' });
+  const intro = h('p', { class: 'small' });
+  const noisyBox = h('div');
+  const howAnswer = h('li');
+  const howTv = h('li');
+  const howNote = h('p', { class: 'small' });
   const el = h('div', { class: 'lobby' },
     h('h1', { class: 'big-msg' }, "You're In!"),
-    h('p', { class: 'small' }, 'One person per phone, please: your answers are yours alone.'),
+    intro,
     status,
+    noisyBox,
     rename.el,
     captainBox,
     h('details', { class: 'how', open: true },
       h('summary', null, 'How To Play'),
       h('ol', null,
         h('li', null, 'The TV shows a statement: "I have never…"'),
-        h('li', null, 'Answer in secret on your phone: Yes, I Have or No, Never. Or Pass.'),
-        h('li', null, 'The TV shows only how many said yes and no. Never who.'),
+        howAnswer,
+        howTv,
         h('li', null, 'If fewer than 4 people answer, the totals stay secret too.')),
-      h('p', { class: 'small' }, "We only show totals. If everyone says yes, though, the secret's out!")));
+      howNote));
 
   function update(s) {
     const g = s.game;
     rename.update(s);
+    set(noisyBox, noisyNotice(g));
+    intro.textContent = g.noisy ? 'One person per phone, please.' : 'One person per phone, please: your answers are yours alone.';
+    howAnswer.textContent = `Answer ${g.noisy ? '' : 'in secret '}on your phone: Yes, I Have or No, Never. Or Pass.`;
+    howTv.textContent = g.noisy
+      ? 'The TV shows how many said yes and no. Then the captain can make the phones that said yes squeal.'
+      : 'The TV shows only how many said yes and no. Never who.';
+    howNote.textContent = g.noisy
+      ? 'Rather not risk it? Pass never makes a noise.'
+      : "We only show totals. If everyone says yes, though, the secret's out!";
     const people = s.teams.filter((t) => !t.bot && t.connected).length;
     const need = Math.max(0, s.minTeams - people);
     status.textContent = need
@@ -169,6 +228,7 @@ function lobbyScreen(state, api) {
       extra ? adult.phone.version(s, api, ui) : null,
       seg('Length', 'length', [10, 20, 0], (v) => (v ? String(v) : 'Unlimited')),
       seg('Time Per Statement', 'seconds', [20, 40, 0], (v) => (v ? `${v}s` : 'Off')),
+      seg('Noisy Yes', 'noisy', [false, true], (v) => (v ? 'On 📣' : 'Off')),
       start,
       removeTeams(s, api));
   }
@@ -183,6 +243,28 @@ function loadingScreen() {
   return { el: h('p', { class: 'big-msg wait' }, 'One moment…'), update() {} };
 }
 
+// ---- the Noisy Yes notice ---------------------------------------------------------------
+
+/** Before the first statement, and for anyone who joins later (who must tap Got It). */
+function noticeScreen(state, api) {
+  const body = h('div', { class: 'notice' });
+  return {
+    el: body,
+    update(s) {
+      const g = s.game;
+      set(body,
+        h('p', { class: 'big-msg' }, 'Noisy Yes Is On'),
+        noisyNotice(g),
+        h('p', null, 'You can always Pass. That never makes a noise.'),
+        g.phase === 'notice'
+          ? (s.you?.captain
+            ? button('Start The Statements', busy(() => { unlockSound(g); return api.action('begin'); }), 'big primary')
+            : h('p', { class: 'small wait' }, 'The captain starts once everyone has read this.'))
+          : button('Got It', busy(() => { unlockSound(g); return api.action('gotIt'); }), 'big primary'));
+    },
+  };
+}
+
 // ---- statement ---------------------------------------------------------------------
 
 function statementScreen(state, api) {
@@ -193,6 +275,7 @@ function statementScreen(state, api) {
   const el = h('div', { class: 'statement' }, head, body);
 
   const send = (choice) => busy(async () => {
+    unlockSound(lastState.game); // the same for Yes, No and Pass
     const r = await api.action('answer', { choice });
     if (r.ok) { changing = false; draw(lastState); }
   });
@@ -213,6 +296,7 @@ function statementScreen(state, api) {
         button('Yes, I Have', send('yes'), 'answer'),
         button('No, Never', send('no'), 'answer')),
       button('Pass', send('pass'), 'ghost pass'),
+      noisyNotice(g),
       h('p', { class: 'small' }, `${g.answered} of ${g.of} answered`));
   }
 
@@ -254,6 +338,9 @@ function resultScreen(state, api) {
           : h('div', { class: 'phone-totals' },
             h('p', null, h('span', { class: 'n' }, String(g.totals.yes)), ' said Yes, I Have'),
             h('p', null, h('span', { class: 'n' }, String(g.totals.no)), ' said No, Never')),
+        s.you?.captain && g.noisy && g.totals?.yes
+          ? button('📣 Make Them Squeal', busy(() => api.action('squeal')), 'big squeal')
+          : null,
         s.you?.captain
           ? button('Next Statement', busy(() => api.action('next')), 'big primary')
           : h('p', { class: 'small wait' }, 'Watch the TV: the captain moves on.'));
@@ -279,6 +366,7 @@ function endScreen(state, api) {
           ? [
             button('Play Again', busy(() => api.action('playAgain')), 'big primary'),
             button('Back To Lobby', busy(() => api.action('backToLobby')), 'ghost'),
+            s.game.noisy ? h('p', { class: 'small' }, 'Noisy Yes is off for the next game, unless you turn it on again in the lobby.') : null,
           ]
           : h('p', { class: 'small wait' }, 'The captain can play again or go back to the lobby.'));
     },
@@ -312,6 +400,7 @@ function captainMenu(state, api) {
 const SCREENS = {
   lobby: lobbyScreen,
   loading: loadingScreen,
+  notice: noticeScreen,
   consent: adultScreen('consentScreen'),
   sittingOut: adultScreen('sittingOutScreen'),
   waitingToBegin: adultScreen('waitingToBeginScreen'),

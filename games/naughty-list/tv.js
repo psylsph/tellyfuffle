@@ -16,6 +16,8 @@ let lastArgs = null;
 let adult = null; // client-adult.js, once loaded
 let adultLoading = null;
 
+const NOISY_NOTICE = 'Noisy Yes is on. If you answer yes, the captain can make your phone give you away.';
+
 loadCss();
 
 function loadAdult() {
@@ -44,6 +46,7 @@ export function render(root, state, api) {
     body = {
       lobby: () => lobby(state, api),
       consent: () => adult?.tv.consent(g) ?? h('p', { class: 'cover-msg' }, 'One moment…'),
+      notice: () => notice(),
       statement: () => statement(state),
       result: () => result(state),
       end: () => end(state),
@@ -67,6 +70,7 @@ function topBar(state, api) {
   const g = state.game;
   const right = [];
   if (adult && g.adult) right.push(adult.tv.badge(g));
+  if (g.noisy && g.phase !== 'lobby' && g.phase !== 'end') right.push(h('span', { class: 'badge noisy' }, '📣 Noisy Yes'));
   if (g.phase === 'statement' || g.phase === 'result') {
     right.push(h('span', { class: 'round' }, g.length ? `${g.number} Of ${g.length}` : `Statement ${g.number}`));
   }
@@ -135,7 +139,7 @@ function lobby(state, api) {
       h('p', { class: 'small' }, 'One person per phone, then type your name.')),
     h('div', { class: 'lobby-side' },
       tvGamePicker(state, api),
-      h('p', { class: 'secret-note' }, 'We only show totals. If everyone says yes, though, the secret\'s out!'),
+      h('p', { class: 'secret-note' }, g.noisy ? `📣 ${NOISY_NOTICE}` : 'We only show totals. If everyone says yes, though, the secret\'s out!'),
       h('h2', null, n ? `Playing (${n})` : 'Nobody Yet'),
       h('ul', { class: ['lobby-teams', state.teams.length > 6 && 'many'] },
         state.teams.map((t) => h('li', { class: [!t.connected && 'Away', t.bot && 'benched'] },
@@ -155,6 +159,13 @@ function hiddenCover() {
   return h('div', { class: 'cover hidden-cover' },
     h('p', { class: 'cover-msg big' }, 'Back in a moment…'),
     h('p', { class: 'hint' }, 'The captain can bring the game back from their phone.'));
+}
+
+function notice() {
+  return h('div', { class: 'cover' },
+    h('p', { class: 'cover-msg big' }, '📣 Noisy Yes Is On'),
+    h('p', { class: 'cover-msg' }, 'If you answer yes, the captain can make your phone give you away.'),
+    h('p', { class: 'hint' }, 'You can always Pass. The captain starts once everyone has read this.'));
 }
 
 function statement(state) {
@@ -184,7 +195,9 @@ function result(state) {
     g.tooFew || !g.totals
       ? h('p', { class: 'too-few' }, 'Too few answers to keep it secret')
       : bars(g.totals),
-    h('p', { class: 'hint' }, 'The captain moves on to the next one.'));
+    h('p', { class: 'hint' }, g.noisy && g.totals?.yes
+      ? 'The captain can make the phones that said yes squeal, or move on to the next one.'
+      : 'The captain moves on to the next one.'));
 }
 
 function end(state) {

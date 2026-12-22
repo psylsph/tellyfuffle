@@ -163,7 +163,9 @@ After the last letter (1, 3 or 5 letters), the highest total wins; ties are join
 3. **Result.** Yes and No totals as two bars. If fewer than 4 people said yes or no, it says "Too few answers to keep it secret" instead. Passes are never counted or mentioned.
 4. **End.** Guiltiest secret, Purest hearts, Room divider and the Naughty List meter, all built from the totals.
 
-**Privacy:** individual answers live only in the server's memory while a statement is open, and are deleted when it closes: never logged, saved or sent to any screen. Everyone, the captain included, sees the same thing. If everyone says yes, though, the secret's out.
+**Noisy Yes:** an optional extra for when secrets are overrated. The captain turns it on in the lobby, and after each result can tap **📣 Make Them Squeal**: the phone of everyone who said yes makes a noise and flashes. Everyone is told before they answer, **Pass** never makes a noise, and it goes back to off for each new game. An iPhone on silent only flashes.
+
+**Privacy:** individual answers live only in the server's memory while a statement is open, and are deleted when it closes: never logged, saved or sent to any screen. (With Noisy Yes on, the server also remembers who said yes, in memory only, until the next statement.) Everyone, the captain included, sees the same thing. If everyone says yes, though, the secret's out.
 
 **Statements:** `games/naughty-list/nice.txt`, one ending per line (the game adds "I have never"), `#` for comments. It is read at the start of each game, so family ones can be added. Statements already shown are remembered in `data/used-nice.json`.
 
@@ -236,7 +238,7 @@ models/                    downloaded model files (not in git)
 ```
 
 - The server sends the **full state** to every client on every change over Server-Sent Events; clients send actions with `POST /api/action`. Phones send answer drafts while typing, and drafts never trigger a broadcast.
-- To add a game, make a folder under `games/` with a module that follows the contract in `SPEC.md` section 4.6, plus `tv.js` and `phone.js` exporting `render(root, state, api)`, and list it in `games/index.js`. The hub doesn't change.
+- To add a game, make a folder under `games/` with a module that follows the contract in `AGENTS.md`, plus `tv.js` and `phone.js` exporting `render(root, state, api)`, and list it in `games/index.js`. The hub doesn't change.
 - Only `tv.js`, `phone.js`, `checking.js` and `client*.js`/`.css` files in `games/`, plus `games/shared/*.js`, are served to browsers.
 - Fonts: Bagel Fat One and Figtree, both under the SIL Open Font License (see `public/fonts/`). QR codes: `qrcode-generator` (MIT).
 

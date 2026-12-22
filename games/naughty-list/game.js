@@ -1,7 +1,7 @@
 // The Naughty List: rules and phases. No I/O: statements come from an injected source, time and
 // randomness from ctx.
 //
-// Privacy is the point of the game (SPEC-naughty-list.md section 5):
+// Privacy is the point of the game (AGENTS.md, "Privacy: hard requirements"):
 // - Individual answers live only in `answers` below, never in the state `s` that views and
 //   snapshots read, and only while a statement is open. Closing keeps the totals and deletes them.
 // - Every viewer gets the same game view, with no team IDs in it. A phone also gets only
@@ -18,8 +18,9 @@ export const SECONDS = [20, 40, 0]; // 0 = off
 export const MIN_SECRET = 4; // fewer answers than this and totals would give people away
 const CHOICES = new Set(['yes', 'no', 'pass']);
 
+const SQUEAL_GAP_MS = 2500; // one squeal at a time
 const CAPTAIN_ACTIONS = new Set([
-  'settings', 'start', 'begin', 'next', 'skip', 'close', 'hide', 'end', 'playAgain', 'backToLobby', 'advance',
+  'settings', 'start', 'begin', 'squeal', 'next', 'skip', 'close', 'hide', 'end', 'playAgain', 'backToLobby', 'advance',
 ]);
 
 /** The words for the Naughty List meter. */
@@ -66,13 +67,16 @@ export function summarise(history, random = Math.random) {
  */
 export function createGame(ctx, saved, source) {
   const s = {
-    phase: 'lobby', // lobby → consent (Naughty only) → statement → result → … → end
+    phase: 'lobby', // lobby → notice (Noisy Yes, Nice) or consent (Naughty) → statement → result → … → end
     settings: {
       version: 'nice', // never remembered between games
+      noisy: false, // Noisy Yes: never remembered either
       length: LENGTHS.includes(saved?.settings?.length) ? saved.settings.length : 20,
       seconds: SECONDS.includes(saved?.settings?.seconds) ? saved.settings.seconds : 20,
     },
     version: 'nice', // the version being played
+    noisy: false, // is Noisy Yes on for this game? Fixed when it starts
+    noticed: new Set(), // teams that have seen the Noisy Yes notice (Nice; in Naughty, opting in does it)
     consent: {}, // teamId → 'in' | 'out' (Naughty only; per game)
     hidden: false,
     number: 0, // statements shown (skips don't count)
@@ -85,6 +89,13 @@ export function createGame(ctx, saved, source) {
   };
   /** teamId → 'yes' | 'no' | 'pass'. Memory only, and only while a statement is open. */
   let answers = new Map();
+  /**
+   * Noisy Yes only: who said yes to the statement whose result is showing, so their phones can
+   * squeal. Memory only, never in snapshots or logs, and gone by the next statement.
+   */
+  let yesTeams = new Set();
+  let squeals = 0; // presses for this statement
+  let lastSqueal = -Infinity;
   let deck = null;
   let timer = null;
   /** Is the Naughty version on offer? Checked again whenever the game returns to the lobby. */
@@ -96,11 +107,14 @@ export function createGame(ctx, saved, source) {
 
   const humans = () => ctx.teams().filter((t) => !t.bot);
   const naughty = () => s.version === 'naughty' && s.phase !== 'lobby';
+  /** With Noisy Yes on, nobody sees a statement until they've been told about it. */
+  const needsNotice = (id) => s.noisy && !naughty() && s.phase !== 'end' && !s.noticed.has(id);
   /** May this team see statements and answer? AI teams never; in Naughty, only after opting in. */
   function eligible(id) {
     const t = ctx.teams().find((x) => x.id === id);
     if (!t || t.bot) return false;
-    return !naughty() || s.consent[id] === 'in';
+    if (naughty()) return s.consent[id] === 'in';
+    return !needsNotice(id);
   }
   const eligibleIds = () => humans().filter((t) => eligible(t.id));
 
@@ -143,6 +157,9 @@ export function createGame(ctx, saved, source) {
   function forgetAnswers() {
     answers.clear();
     answers = new Map();
+    yesTeams = new Set();
+    squeals = 0;
+    lastSqueal = -Infinity;
   }
 
   function nextStatement() {
@@ -161,16 +178,17 @@ export function createGame(ctx, saved, source) {
     return true;
   }
 
-  /** Close the statement: keep the totals, delete the answers. */
+  /** Close the statement: keep the totals, delete the answers (Noisy Yes keeps who said yes). */
   function close() {
     if (s.phase !== 'statement') return;
     clearTimer();
     s.deadline = null;
     let yes = 0;
     let no = 0;
+    const saidYes = new Set();
     for (const t of eligibleIds()) {
       const a = answers.get(t.id);
-      if (a === 'yes') yes++;
+      if (a === 'yes') { yes++; saidYes.add(t.id); }
       else if (a === 'no') no++;
     }
     forgetAnswers();
@@ -179,8 +197,21 @@ export function createGame(ctx, saved, source) {
     } else {
       s.result = { totals: { yes, no } };
       s.history.push({ text: s.statement, yes, no });
+      if (s.noisy) yesTeams = saidYes;
     }
     s.phase = 'result';
+  }
+
+  /** Make the phone of everyone who said yes give them away. */
+  function squeal() {
+    if (!s.noisy) return { error: 'Noisy Yes is off.' };
+    if (s.phase !== 'result') return { error: 'Not now.' };
+    if (s.result?.tooFew) return { error: 'Too few answers to give anyone away.' };
+    if (!yesTeams.size) return { error: 'Nobody to give away.' };
+    if (ctx.now() - lastSqueal < SQUEAL_GAP_MS) return { error: 'Give them a moment.' };
+    lastSqueal = ctx.now();
+    squeals += 1;
+    return true;
   }
 
   function skip() {
@@ -215,10 +246,11 @@ export function createGame(ctx, saved, source) {
     forgetAnswers();
     deck = null;
     Object.assign(s, {
-      phase: 'lobby', version: 'nice', consent: {}, hidden: false, number: 0, statement: null,
+      phase: 'lobby', version: 'nice', noisy: false, noticed: new Set(), consent: {}, hidden: false, number: 0, statement: null,
       shown: new Set(), deadline: null, result: null, history: [], summary: null,
     });
     s.settings.version = 'nice'; // Nice is always the default for a new game
+    s.settings.noisy = false; // and Noisy Yes always starts off
     checkAdult();
   }
 
@@ -230,18 +262,32 @@ export function createGame(ctx, saved, source) {
     if (players < (force ? 1 : ctx.minTeams)) return { error: `You need at least ${ctx.minTeams} players, one per phone.` };
     if (!adult) s.settings.version = 'nice';
     s.version = s.settings.version;
+    const noisy = s.settings.noisy;
     if (s.version === 'naughty') {
       if (data.adults !== true) return { error: 'First confirm that everyone playing is 18 or over.' };
       newGame(force);
+      s.noisy = noisy;
       s.consent = {};
       s.phase = 'consent';
       return true;
     }
     newGame(force);
+    s.noisy = noisy;
+    if (noisy) {
+      s.noticed = new Set();
+      s.phase = 'notice'; // everyone is told before the first statement
+      return true;
+    }
     return nextStatement();
   }
 
   function begin(data = {}) {
+    if (s.phase === 'notice') {
+      const here = humans().filter((t) => t.connected);
+      if (!here.length) return { error: 'Not now.' };
+      for (const t of here) s.noticed.add(t.id); // it was on their screen
+      return nextStatement();
+    }
     if (s.phase !== 'consent') return { error: 'Not now.' };
     const inCount = eligibleIds().filter((t) => t.connected).length;
     if (inCount < (data.force === true ? 1 : ctx.minTeams)) {
@@ -263,6 +309,7 @@ export function createGame(ctx, saved, source) {
       // The TV may move on and stop the game; it can never start Naughty or change anything else.
       if (type === 'end') return done(s.phase === 'lobby' ? { error: 'No game to end.' } : finish());
       if (type !== 'advance') return { error: 'Not allowed.' };
+      if (s.phase === 'notice') return done(begin());
       if (s.phase === 'statement') { close(); return done(true); }
       if (s.phase === 'result') return done(next());
       return { error: 'Not now.' };
@@ -279,13 +326,21 @@ export function createGame(ctx, saved, source) {
         // A changed answer leaves the count alone: nothing is sent, so nobody can tell.
         return counts().answered !== before ? done(true) : true;
       }
+      case 'gotIt': {
+        // A late joiner has read the Noisy Yes notice.
+        if (!needsNotice(teamId) || s.phase === 'notice' || s.phase === 'lobby') return { error: 'Not now.' };
+        const t = ctx.teams().find((x) => x.id === teamId);
+        if (!t || t.bot) return { error: 'Not allowed.' };
+        s.noticed.add(teamId);
+        return done(true);
+      }
       case 'optIn':
       case 'sitOut': {
         if (!naughty()) return { error: 'Not now.' };
         const t = ctx.teams().find((x) => x.id === teamId);
         if (!t || t.bot) return { error: 'Not allowed.' };
         s.consent[teamId] = type === 'optIn' ? 'in' : 'out';
-        if (type === 'sitOut') answers.delete(teamId);
+        if (type === 'sitOut') { answers.delete(teamId); yesTeams.delete(teamId); }
         if (s.phase === 'statement' && everyoneIn()) close();
         return done(true);
       }
@@ -297,13 +352,16 @@ export function createGame(ctx, saved, source) {
           else return { error: 'Not available.' };
         }
         if (LENGTHS.includes(data.length)) s.settings.length = data.length;
+        if (typeof data.noisy === 'boolean') s.settings.noisy = data.noisy;
         if (SECONDS.includes(data.seconds)) s.settings.seconds = data.seconds;
         return done(true);
       }
       case 'start': return done(start(data));
       case 'begin': return done(begin(data));
+      case 'squeal': return done(squeal());
       case 'next': return done(next());
       case 'advance':
+        if (s.phase === 'notice') return done(begin());
         if (s.phase === 'statement') { close(); return done(true); }
         return done(next());
       case 'close':
@@ -343,6 +401,8 @@ export function createGame(ctx, saved, source) {
   function teamsChanged() {
     const ids = new Set(ctx.teams().map((t) => t.id));
     for (const id of [...answers.keys()]) if (!ids.has(id)) answers.delete(id);
+    for (const id of [...yesTeams]) if (!ids.has(id)) yesTeams.delete(id);
+    for (const id of [...s.noticed]) if (!ids.has(id)) s.noticed.delete(id);
     for (const id of Object.keys(s.consent)) if (!ids.has(id)) delete s.consent[id];
     if (s.phase === 'statement' && everyoneIn()) close();
   }
@@ -350,16 +410,18 @@ export function createGame(ctx, saved, source) {
   // ---- views ---------------------------------------------------------------------------------
 
   /**
-   * The same for every viewer, except a phone's own `responded`, `eligible` and consent.
+   * The same for every viewer, except a phone's own `responded`, `eligible`, `needsNotice` and
+   * consent, and `squeal`: sent only to phones that said yes, once the captain has pressed it.
    * Viewers who may not see statements (TV while hidden, phones not opted in) get none.
    */
   function viewFor(viewer) {
     const isTv = viewer === 'tv';
     const v = {
       phase: s.phase,
-      settings: { length: s.settings.length, seconds: s.settings.seconds },
+      settings: { length: s.settings.length, seconds: s.settings.seconds, noisy: s.settings.noisy },
       minSecret: MIN_SECRET,
     };
+    if (s.phase === 'lobby' ? s.settings.noisy : s.noisy) v.noisy = true;
     // Version fields only when there is another version: otherwise nothing mentions one.
     if (adult || naughty()) {
       v.adult = true;
@@ -393,6 +455,8 @@ export function createGame(ctx, saved, source) {
       v.eligible = eligible(viewer);
       if (naughty()) v.consent = s.consent[viewer] ?? null;
       if (s.phase === 'statement') v.responded = answers.has(viewer);
+      if (s.phase !== 'lobby' && needsNotice(viewer)) v.needsNotice = true;
+      if (s.phase === 'result' && squeals && yesTeams.has(viewer)) v.squeal = squeals;
     }
     return v;
   }
@@ -414,5 +478,7 @@ export function createGame(ctx, saved, source) {
     phase: () => s.phase,
     /** How many individual answers are held in memory (tests check this is 0 after closing). */
     heldAnswers: () => answers.size,
+    /** How many Yes players are held for Noisy Yes (0 unless it's on and a result is showing). */
+    heldYes: () => yesTeams.size,
   };
 }

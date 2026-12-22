@@ -19,7 +19,7 @@ Dates are targets. Each stage ends with a check, and it's fine to stop at any of
 | 4. Test demand | May to June | Strangers playing; Steam decision |
 | 5. Build it out | July to September | Year-round collection, relay if needed |
 | 6. Sell | October to November | Paid release and Christmas pack |
-| New: Noisy Yes | January, in the current Node version | The captain can make the Yes phones make a noise |
+| New: Noisy Yes | Built December 2026; real phones to test | The captain can make the Yes phones make a noise |
 
 ## Stage 0: Learn (25 December to 3 January)
 
@@ -104,7 +104,7 @@ April is probably too early. Aim for October unless stage 3 finishes ahead of ti
 
 After a statement closes, the captain can make the phone of everyone who answered **Yes, I Have** make a noise, so the room finds out who it was.
 
-**When:** build it in the current Node version in January, so it can be tried before the port.
+**Status:** built in the current Node version on 22 December 2026. Still to do: try it on real phones.
 
 ### How it plays
 
@@ -120,29 +120,29 @@ It works the same way in the Nice and Naughty (18+) versions.
 
 This breaks the game's main promise, that nobody finds out who said what, so it has to be something players know about before they answer.
 
-- [ ] It can only be changed in the lobby, never during a game. It goes back to off for each new game, including Play Again.
-- [ ] A reminder shows beside the answer buttons on every statement. **Pass** stays available and never makes a noise.
-- [ ] Late joiners see the same notice before they can answer.
-- [ ] In Naughty, the notice also appears on the "Adults Only" screen, before players choose **I'm 18+, Count Me In**. Phones sitting out never make a noise.
-- [ ] While it's on, replace "We only show totals" and similar wording. With it off, the game stays exactly as private as it is now.
-- [ ] No noise when there were too few answers to show totals.
+- [x] It can only be changed in the lobby, never during a game. It goes back to off for each new game, including Play Again.
+- [x] A reminder shows beside the answer buttons on every statement. **Pass** stays available and never makes a noise.
+- [x] Late joiners see the same notice before they can answer.
+- [x] In Naughty, the notice also appears on the "Adults Only" screen, before players choose **I'm 18+, Count Me In**. Phones sitting out never make a noise.
+- [x] While it's on, replace "We only show totals" and similar wording. With it off, the game stays exactly as private as it is now.
+- [x] No noise when there were too few answers to show totals.
 
 ### Build
 
-- [ ] **Server:** answers are currently deleted when a statement closes. With Noisy Yes on, keep only the list of Yes players, in memory, until the next statement or the end of the game. Never put it in snapshots or logs.
-- [ ] **Server:** add a captain-only action that works on the result screen. Send the signal only to the Yes phones, not to the TV, the captain (unless they said yes) or anyone else.
-- [ ] **Phones:** sound is currently used only on the TV. Load it on phones too, and unlock it when the player taps an answer, because browsers block sound until there's a tap. Unlock it the same way for Yes, No and Pass.
-- [ ] **Phones:** play the noise once per press, and not again after a reconnect. Flash the screen as well, and vibrate where supported, because a phone may be muted or locked.
-- [ ] **Spec:** update sections 3, 4, 5 and 8 of `SPEC-naughty-list.md`. Requirements 5 and 8 in the privacy section need an exception for this mode.
+- [x] **Server:** answers are currently deleted when a statement closes. With Noisy Yes on, keep only the list of Yes players, in memory, until the next statement or the end of the game. Never put it in snapshots or logs.
+- [x] **Server:** add a captain-only action that works on the result screen. Send the signal only to the Yes phones, not to the TV, the captain (unless they said yes) or anyone else.
+- [x] **Phones:** sound is currently used only on the TV. Load it on phones too, and unlock it when the player taps an answer, because browsers block sound until there's a tap. Unlock it the same way for Yes, No and Pass.
+- [x] **Phones:** play the noise once per press, and not again after a reconnect. Flash the screen as well, and vibrate where supported, because a phone may be muted or locked.
+- [x] **Docs:** update The Naughty List section of `AGENTS.md`. Requirements 5 and 8 in the privacy section need an exception for this mode.
 
 ### Tests
 
-- [ ] With it off, all the existing privacy tests pass unchanged, and the action is refused.
-- [ ] With it on, only the Yes phones get the signal. No, Pass and unanswered phones don't.
-- [ ] Both versions behave the same, and in Naughty, phones sitting out never get the signal.
-- [ ] A changed answer counts as the final one.
-- [ ] Only the captain can trigger it, and the setting can't change mid-game.
-- [ ] The Yes list is gone once the next statement starts.
+- [x] With it off, all the existing privacy tests pass unchanged, and the action is refused.
+- [x] With it on, only the Yes phones get the signal. No, Pass and unanswered phones don't.
+- [x] Both versions behave the same, and in Naughty, phones sitting out never get the signal.
+- [x] A changed answer counts as the final one.
+- [x] Only the captain can trigger it, and the setting can't change mid-game.
+- [x] The Yes list is gone once the next statement starts.
 - [ ] It works on a real iPhone and Android phone, including with the iPhone muted.
 
 **Check:** try it with at least four real phones. Everyone knew it was on before answering, and the room could tell who said yes.

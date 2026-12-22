@@ -723,3 +723,186 @@ test('Force play leaves the used-statements record alone, so checking doesn\'t u
   assert.ok(fs.existsSync(path.join(dataDir, 'used-nice.json')), 'a real game records');
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
+
+// ---- Noisy Yes ----------------------------------------------------------------------------
+// The one mode where answers are given away, so only as far as players were told.
+
+/** A Nice game with Noisy Yes on, at the first statement. */
+function noisyGame(opts) {
+  const s = setup(opts);
+  assert.equal(s.act(0, 'settings', { noisy: true }), true);
+  assert.equal(s.act(0, 'start'), true);
+  assert.equal(s.act(0, 'begin'), true);
+  return s;
+}
+const squealers = (s) => s.sinks.map((x, i) => (x.last().game.squeal ? i : -1)).filter((i) => i >= 0);
+
+test('Noisy Yes off: the action is refused, nobody is remembered, and no payload mentions it', async () => {
+  const s = setup();
+  s.act(0, 'start');
+  assert.equal(s.room.game.viewFor('tv').phase, 'statement', 'no notice');
+  for (let i = 0; i < 5; i++) answer(s, i, 'yes');
+  assert.equal(s.room.game.heldYes(), 0);
+  assert.ok(s.act(0, 'squeal').error);
+  await s.flush();
+  for (const x of [s.tv, ...s.sinks]) {
+    for (const p of x.payloads) {
+      const keys = keysOf(JSON.parse(p).game);
+      for (const k of ['squeal', 'needsNotice']) assert.ok(!keys.has(k), k);
+      assert.ok(!JSON.parse(p).game.noisy);
+    }
+  }
+  s.room.destroy();
+});
+
+test('Noisy Yes: everyone is told first, and it is fixed once the game starts', async () => {
+  const s = setup();
+  assert.ok(s.act(1, 'settings', { noisy: true }).error, 'captain only');
+  s.act(0, 'settings', { noisy: true });
+  await s.flush();
+  for (const x of [s.tv, ...s.sinks]) assert.equal(x.last().game.noisy, true, 'shown in the lobby');
+  s.act(0, 'start');
+  await s.flush();
+  for (const x of [s.tv, ...s.sinks]) {
+    assert.equal(x.last().game.phase, 'notice');
+    assert.ok(!x.last().game.statement);
+  }
+  assert.ok(answer(s, 1, 'yes').error, 'no answers before the notice');
+  assert.ok(s.act(1, 'begin').error, 'captain only');
+  s.act(0, 'begin');
+  assert.ok(s.act(0, 'settings', { noisy: false }).error, 'fixed mid-game');
+  assert.equal(s.room.game.viewFor(s.ids[1]).noisy, true);
+  s.room.destroy();
+});
+
+test('Noisy Yes: only the Yes phones get the signal, a changed answer counts as the last one', async () => {
+  const s = noisyGame({ players: 7 });
+  answer(s, 0, 'no'); // the captain
+  answer(s, 1, 'yes');
+  answer(s, 2, 'yes');
+  answer(s, 2, 'no'); // changed to No
+  answer(s, 3, 'no');
+  answer(s, 3, 'yes'); // changed to Yes
+  answer(s, 4, 'pass');
+  answer(s, 5, 'no');
+  // 6 never answers
+  assert.ok(s.act(0, 'squeal').error, 'not while the statement is open');
+  s.clock.t += 20_000;
+  s.room.game.tick();
+  await s.flush();
+  assert.deepEqual(squealers(s), [], 'nothing until the captain presses');
+  const strip = (g) => { const c = structuredClone(g); delete c.squeal; return c; };
+  assert.deepEqual(s.sinks[1].last().game, s.sinks[5].last().game, 'a Yes phone and a No phone look the same until then');
+  assert.ok(s.act(1, 'squeal').error, 'captain only');
+  assert.ok(s.act('tv', 'squeal').error, 'not from the TV');
+  assert.equal(s.act(0, 'squeal'), true);
+  await s.flush();
+  assert.deepEqual(squealers(s), [1, 3]);
+  assert.ok(!keysOf(s.tv.last().game).has('squeal'), 'not to the TV');
+  assert.deepEqual(strip(s.sinks[1].last().game), s.sinks[0].last().game, 'the captain is told nothing more');
+  for (const [i, x] of [s.tv, ...s.sinks].entries()) for (const p of x.payloads) assertPrivate(p, s.ids, `noisy ${i}`);
+  assert.ok(s.act(0, 'squeal').error, 'one at a time');
+  s.clock.t += 3000;
+  assert.equal(s.act(0, 'squeal'), true);
+  await s.flush();
+  assert.equal(s.sinks[1].last().game.squeal, 2, 'each press has its own number, so a phone plays it once');
+  s.room.destroy();
+});
+
+test('Noisy Yes: a captain who said yes squeals too', async () => {
+  const s = noisyGame();
+  for (let i = 0; i < 5; i++) answer(s, i, i < 2 ? 'yes' : 'no');
+  s.act(0, 'squeal');
+  await s.flush();
+  assert.deepEqual(squealers(s), [0, 1]);
+  s.room.destroy();
+});
+
+test('Noisy Yes: the Yes list goes with the next statement, is never saved, and needs enough answers', async () => {
+  const s = noisyGame();
+  for (let i = 0; i < 5; i++) answer(s, i, 'yes');
+  assert.equal(s.room.game.heldYes(), 5);
+  assert.equal(s.room.game.heldAnswers(), 0, 'the answers themselves are still deleted');
+  const snap = JSON.stringify(s.room.game.snapshot());
+  for (const id of s.ids) assert.ok(!snap.includes(id));
+  assert.ok(!snap.includes('noisy'));
+  s.act(0, 'squeal');
+  s.act(0, 'next');
+  assert.equal(s.room.game.heldYes(), 0);
+  await s.flush();
+  assert.deepEqual(squealers(s), []);
+  // Three answers: too few for totals, so too few to give anyone away.
+  for (let i = 0; i < 5; i++) answer(s, i, i < 3 ? 'yes' : 'pass');
+  assert.equal(s.room.game.viewFor('tv').tooFew, true);
+  assert.equal(s.room.game.heldYes(), 0);
+  assert.ok(s.act(0, 'squeal').error);
+  // Ending the game forgets them too.
+  s.act(0, 'next');
+  for (let i = 0; i < 5; i++) answer(s, i, 'yes');
+  assert.equal(s.room.game.heldYes(), 5);
+  s.act(0, 'end');
+  assert.equal(s.room.game.heldYes(), 0);
+  s.room.destroy();
+});
+
+test('Noisy Yes: late joiners see the notice, and no statement, before they can answer', async () => {
+  const s = noisyGame();
+  const late = s.add('Late Arrival');
+  await s.flush();
+  let g = s.sinks[late].last().game;
+  assert.equal(g.needsNotice, true);
+  assert.ok(!g.statement);
+  assert.ok(answer(s, late, 'yes').error);
+  assert.equal(s.room.game.viewFor('tv').of, 5, 'nobody waits for them yet');
+  assert.equal(s.act(late, 'gotIt'), true);
+  await s.flush();
+  g = s.sinks[late].last().game;
+  assert.ok(g.statement && !g.needsNotice);
+  assert.equal(answer(s, late, 'yes'), true);
+  // Someone who joins and never taps Got It still sees the ending.
+  const later = s.add('Later Still');
+  s.act(0, 'end');
+  await s.flush();
+  assert.equal(s.sinks[later].last().game.phase, 'end');
+  assert.ok(!s.sinks[later].last().game.needsNotice);
+  s.room.destroy();
+});
+
+test('Noisy Yes goes back to off for each new game, including Play Again', () => {
+  const s = noisyGame();
+  s.act(0, 'end');
+  s.act(0, 'playAgain');
+  let g = s.room.game.viewFor('tv');
+  assert.equal(g.phase, 'statement', 'straight in, with no notice');
+  assert.ok(!g.noisy);
+  for (let i = 0; i < 5; i++) answer(s, i, 'yes');
+  assert.equal(s.room.game.heldYes(), 0);
+  s.act(0, 'end');
+  s.act(0, 'backToLobby');
+  s.act(0, 'settings', { noisy: true });
+  s.act(0, 'start');
+  s.act(0, 'end');
+  s.act(0, 'backToLobby');
+  g = s.room.game.viewFor('tv');
+  assert.equal(g.settings.noisy, false);
+  s.room.destroy();
+});
+
+test('Noisy Yes in Naughty: told on the opt-in screen, and phones sitting out never get the signal', async () => {
+  const s = setup({ players: 7 });
+  s.act(0, 'settings', { version: 'naughty', noisy: true });
+  s.act(0, 'start', { adults: true });
+  await s.flush();
+  assert.equal(s.sinks[3].last().game.phase, 'consent');
+  assert.equal(s.sinks[3].last().game.noisy, true, 'known before opting in');
+  for (let i = 0; i < 6; i++) s.act(i, 'optIn');
+  s.act(6, 'sitOut');
+  s.act(0, 'begin');
+  assert.equal(s.room.game.viewFor('tv').phase, 'statement', 'no second notice');
+  for (let i = 0; i < 6; i++) answer(s, i, i < 4 ? 'yes' : 'no');
+  s.act(3, 'sitOut'); // said yes, then sat out before the captain pressed
+  s.act(0, 'squeal');
+  await s.flush();
+  assert.deepEqual(squealers(s), [0, 1, 2]);
+  s.room.destroy();
+});

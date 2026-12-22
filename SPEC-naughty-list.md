@@ -39,17 +39,24 @@ The buttons use these full labels everywhere, because a plain Yes or No to "I ha
 - Version: **Nice** or Naughty
 - Length: 10, **20** or unlimited statements
 - Time per statement: **20 seconds**, 40 seconds or off
+- Noisy Yes: **Off** or On (see below)
+
+**Noisy Yes:** once a result is showing, the captain can tap **Make Them Squeal**, and the phone of everyone who answered Yes makes the same noise, vibrates where it can and flashes. It works the same way in both versions.
+- It can only be changed in the lobby, and goes back to off for each new game, including Play Again.
+- Everyone is told before they can answer: in the lobby, on a notice screen before the first statement (in Naughty, on the "Adults Only" screen), and beside the answer buttons on every statement. Late joiners must tap **Got It** (or opt in) before they get a statement.
+- Pass never makes a noise, and nothing does when there were too few answers.
 
 Players: 2 to 12 phones, **one person per phone**. Say so in the lobby. The captain can **Force play** with fewer (even alone, to check the statements); a forced game doesn't mark statements as used. AI teams can't play, as invented answers would spoil the totals; remove or bench them for this game.
 
 ## 4. Phases
 
-`setup → consent (Naughty only) → statement → result → statement … → end`
+`setup → notice (Nice with Noisy Yes) or consent (Naughty) → statement → result → statement … → end`
 
 | Phase | TV | Phones |
 |---|---|---|
+| notice | "Noisy Yes Is On" and what it means | The same; the captain gets **Start The Statements** |
 | statement | Statement, countdown, "5 of 7 answered" | Two answer buttons and **Pass** |
-| result | Yes and No totals as two large bars | The same totals |
+| result | Yes and No totals as two large bars | The same totals; with Noisy Yes, the captain gets **Make Them Squeal** |
 | end | Summary (section 6) | **Play Again** or **Back To Lobby** |
 
 - Everyone can change their answer until the statement closes.
@@ -58,16 +65,16 @@ Players: 2 to 12 phones, **one person per phone**. Say so in the lobby. The capt
 
 ## 5. Privacy
 
-This is the point of the game, so treat these as hard requirements.
+This is the point of the game, so treat these as hard requirements. Noisy Yes is the only exception, and only to 5 and 8 as described there.
 
 1. The TV and other phones receive only the number of people who have answered, then the final Yes and No totals. Never send names, player IDs or the order of answers.
 2. Don't show running Yes/No totals before the statement closes.
 3. "5 of 7 answered" must not show *which* five. Turn off the hub's usual "locked in" markers for this game.
 4. The captain sees exactly what everyone else sees.
-5. Hold individual answers in memory only while the statement is open. When it closes, save the totals and delete the answers.
+5. Hold individual answers in memory only while the statement is open. When it closes, save the totals and delete the answers. **With Noisy Yes on**, also keep the list of who said Yes, in memory only, until the next statement or the end of the game. The signal goes only to those phones: never to the TV, and to the captain only if they said Yes.
 6. Never write individual answers to logs, snapshots or disk.
 7. After tapping, the phone shows "Answer In", with no sign of which button was chosen. **Change Answer** brings back both buttons, again without showing the earlier choice. Both buttons look equally prominent.
-8. No sound, vibration or animation may differ between Yes and No.
+8. No sound, vibration or animation may differ between Yes and No. **With Noisy Yes on**, this holds until the captain taps **Make Them Squeal**. Sound is unlocked the same way by Yes, No and Pass.
 9. **Pass** and unanswered are treated the same. They are left out of the totals and never mentioned on the TV.
 10. If fewer than 4 people gave an answer, show "Too few answers to keep it secret" instead of totals.
 
@@ -139,6 +146,7 @@ Not in this repository. The adult statements are in a private content pack, load
 - Naughty can't start without the captain's confirmation. Phones that haven't opted in, including late joiners, receive no statements.
 - The version returns to Nice for each new game.
 - Hide screen removes the statement from the TV payload, not just from view.
+- Noisy Yes off: the action is refused and no list is kept. On: only Yes phones get the signal, using each final answer; only the captain can send it; the list is gone by the next statement; late joiners see the notice first; phones sitting out never get it.
 - One scripted full game of each version with five players.
 
 ## 9. Done when

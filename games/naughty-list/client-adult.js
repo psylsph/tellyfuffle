@@ -25,6 +25,7 @@ export const tv = {
   consent: (g) => h('div', { class: 'cover' },
     h('p', { class: 'badge adults huge' }, 'Adults Only'),
     h('p', { class: 'cover-msg' }, 'Everyone choose on your phone: count me in, or sit this one out.'),
+    g.noisy ? h('p', { class: 'secret-note' }, '📣 Noisy Yes is on. If you answer yes, the captain can make your phone give you away.') : null,
     h('p', { class: 'count' }, `${g.optedIn} in so far`),
     h('p', { class: 'hint' }, 'The captain starts once everyone has chosen.')),
 };
@@ -82,8 +83,9 @@ export const phone = {
       h('p', { class: 'badge adults big' }, 'Adults Only'),
       h('p', { class: 'big-msg' }, 'This round is for grown-ups.'),
       h('p', null, 'Statements are about drink, flirting and parties. Nothing explicit, but not for children.'),
+      ui.noisyNotice(state.game),
       h('div', { class: 'consent-buttons' },
-        ui.button("I'm 18+, Count Me In", ui.busy(() => api.action('optIn')), 'big primary'),
+        ui.button("I'm 18+, Count Me In", ui.busy(() => { ui.unlockSound(state.game); return api.action('optIn'); }), 'big primary'),
         ui.button('Sit This One Out', ui.busy(() => api.action('sitOut')), 'big')));
     return { el, update() {} };
   },
@@ -97,6 +99,7 @@ export const phone = {
         ui.set(body,
           h('p', { class: 'big-msg' }, 'Sitting This One Out'),
           h('p', null, 'Have a mince pie. The game will be back to everyone soon.'),
+          g.consent === 'out' ? ui.noisyNotice(g) : null,
           g.consent === 'out' ? ui.button("I'm 18+, Count Me In After All", ui.busy(() => api.action('optIn')), 'ghost') : null);
       },
     };
@@ -112,6 +115,7 @@ export const phone = {
         ui.set(body,
           h('p', { class: 'big-msg' }, "You're In"),
           h('p', null, `${g.optedIn} ${g.optedIn === 1 ? 'person has' : 'people have'} said count me in.`),
+          ui.noisyNotice(g),
           s.you?.captain
             ? [
               ui.button(short ? `Need ${s.minTeams - g.optedIn} More` : 'Start', ui.busy(() => api.action('begin')), 'big primary', { disabled: short }),
