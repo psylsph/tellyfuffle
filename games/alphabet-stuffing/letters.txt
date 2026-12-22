@@ -1,0 +1,3 @@
+# Letters that can come up in Alphabet Stuffing. Reloaded at the start of every game.
+# Left out by default because they are too hard: J Q U V X Z
+A B C D E F G H I K L M N O P R S T W Y

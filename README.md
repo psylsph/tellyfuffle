@@ -1,0 +1,240 @@
+# Tellyfuffle
+
+Big-screen party games for the family.
+
+A self-hosted party game hub. One laptop runs the server and shows the TV page; phones join as controllers over home Wi-Fi. No accounts, no internet needed once installed.
+
+The first game is **Odd Sprout Out**: everyone answers the same question and tries to match the most popular answer. Match it and win a mince pie. Be the only team on your own and you get the Sprout, and you can't win while you hold it. First to eight pies wins.
+
+The second game is **Alphabet Stuffing**: a letter is drawn and each team fills in twelve categories (a boy's name, a country, an animal…) with answers starting with that letter. Two points for an answer nobody else had, one each for a shared answer.
+
+The third game is **The Naughty List**: a Christmas "I have never…" for 2 to 12 people, one per phone. Everyone answers in secret, and the TV shows only how many said yes and no.
+
+The captain picks the game in the lobby on their phone, under **Game**. Teams and names carry over between games; scores don't.
+
+## Start
+
+Needs Node 22 or later.
+
+```sh
+npm install
+npm start
+```
+
+The terminal prints the TV address and the address phones join at, and opens the TV page in your browser. Put that window on the TV (full screen with F11), and tap anywhere once: sound is on by default, but browsers only start it after a tap or key press.
+
+On the phones: scan the QR code, type a team name and tap **Join**. The first team to join is the **captain**: their phone gets the settings, **Start the game** and the controls for each round. Space, Enter or the small **Next** button on the TV also move the game on.
+
+```sh
+npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
+```
+
+### Playing on your own: AI teams
+
+When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for both games:
+
+- **Odd Sprout Out:** each AI team asks the model for the answer most British families would give.
+- **Alphabet Stuffing:** each asks for all twelve categories at once, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
+
+They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, so they don't always agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
+
+The button is greyed out, with the reason, until a model is ready: see AI settings below.
+
+**No model server yet?** With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed, `npm run get-model` downloads Phi-4 Mini (2.5 GB, once) and `npm run phi4` runs it on the CPU at `http://127.0.0.1:8089`. Then start the game with `AI_BASE_URL=http://127.0.0.1:8089 npm start` and switch on **Always use Phi4**.
+
+### AI settings
+
+AI teams use a model server you already run: **llama.cpp** (`llama-server`, or llama-swap in front of it) or **Open WebUI**. Point the app at it with `AI_BASE_URL` (default `http://localhost:8080`), plus `AI_API_KEY` if it needs a key (Open WebUI usually does: make one under Settings → Account). The app works out which kind of server it is and remembers.
+
+On the captain's phone, in the lobby, tap **⚙ AI settings**:
+
+- **Model**: pick from the server's models. **↻ Refresh** reloads the list.
+- **Always use Phi4**: use a Phi-4 model whatever the drop-down says (your drop-down choice comes back when you switch it off). Phi4 means `PHI4_MODEL` if set, otherwise any model whose ID contains phi4, phi-4, phi_4 or "phi 4". If there are several, you're asked which. If there are none, it says so and uses nothing else.
+- **Test** sends a tiny request and shows how long the reply took, or what went wrong.
+
+Choices are saved straight away in `data/settings.json` (`/data` in Docker) and kept across restarts. The model calls all come from the server: the API key never reaches a phone or the TV, and isn't logged.
+
+### Options
+
+| Variable | Meaning |
+|---|---|
+| `PORT=3000` | Port to try first. If it's taken, the next free one is used. |
+| `HOST=192.168.1.20` | Address to put in the QR code, if the one picked automatically is wrong. Every candidate is printed at startup. |
+| `NO_OPEN=1` | Don't open a browser on startup. |
+| `MIN_TEAMS=1` | Allow fewer than 3 teams, for testing on your own. |
+| `DATA_DIR=./data` | Where settings, used questions and saved games are kept. |
+| `AI_BASE_URL`, `AI_API_KEY`, `PHI4_MODEL` | The model server for AI teams: see AI settings above. |
+
+## Run it in Docker
+
+On Linux, with Docker and the Compose plugin:
+
+```sh
+docker compose up --build        # add -d to run it in the background
+```
+
+The terminal (or `docker compose logs`) prints the TV and phone addresses, as with `npm start`. The container restarts by itself unless you stop it (`docker compose down`). Settings, used questions and saved games live on the `party-data` volume at `/data`, so they survive rebuilds.
+
+It uses **host networking** on purpose: the app can reach a model server on the host's `localhost:8080`, and it sees the laptop's real Wi-Fi address for the QR code. If port 3000 is taken, it moves to the next free port, as `npm start` does; set `PORT` to choose.
+
+Settings go in the environment, or in a `.env` file next to `compose.yaml`:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `3000` | Port to try first. |
+| `HOST` | found automatically | Address to put in the QR code. |
+| `AI_BASE_URL` | `http://localhost:8080` | The model server for AI teams (llama.cpp or Open WebUI). |
+| `AI_API_KEY` | none | API key for the model server, if it needs one (Open WebUI usually does). Never shown in the browser or the logs. |
+| `PHI4_MODEL` | none | Exact model ID to use for "Always use Phi4", if the automatic match isn't right. |
+
+**Without host networking** (macOS, Windows, or if you'd rather keep the container on a bridge network), publish the port, point the app at the host through `host.docker.internal`, and tell it the laptop's Wi-Fi address for the QR code, because inside a bridge network it can't see it:
+
+```yaml
+services:
+  party-games:
+    build: .
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      HOST: 192.168.1.20                           # the laptop's Wi-Fi address
+      AI_BASE_URL: http://host.docker.internal:8080
+    volumes: ["party-data:/data"]
+volumes:
+  party-data:
+```
+
+The model server then has to listen on more than `127.0.0.1` (for llama.cpp, `--host 0.0.0.0`), or the container can't reach it.
+
+## An iPad as the TV
+
+The TV page works in iPad Safari in landscape, mirrored to the TV with AirPlay (Screen Mirroring).
+
+1. Open the TV address from the laptop's terminal, such as `http://192.168.1.20:3000/`, in Safari on the iPad. Use the laptop's network address, not `localhost`.
+2. Share → **Add to Home Screen**, then open it from the Home Screen so it runs full screen.
+3. Start Screen Mirroring from Control Centre.
+4. Tap the screen once to start the sound (it's on by default; the lobby button turns it off). If the sound stops (Safari sometimes suspends it), tap anywhere on the screen to bring it back.
+
+Every TV control works by touch. The **Next** button in the corner does the same as Space or Enter.
+
+### Controls on the TV itself
+
+- **Next** (corner), or Space/Enter: moves the game on, like the captain's main button.
+- **🎄 Christmas questions only** (lobby): switches Christmas mode on or off.
+- **■ Stop game** (top right, during a game): tap twice to stop. The final table shows; **Next** goes back to the lobby with the same teams.
+
+When the server restarts, open TV and phone pages reload themselves, so they always run the latest page code.
+
+## How a round works
+
+1. The TV shows a question. Each team types an answer on their phone and taps **Lock it in**. Answers can be changed until time runs out, and an answer that isn't locked in still counts.
+2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "seven" and "7" as the same). The captain has the final say: tap one group then another to join them, or **Pull out** a team to split it off. **Reset** undoes this.
+3. The captain taps **Serve the pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
+4. If exactly one team is on its own, it takes the Sprout. A Sprout holder who gives the top answer two questions running eats the Sprout and gets rid of it.
+5. Every fourth question is **Second Helpings**: 2 pies.
+
+The first team to the target (5, 8 or 12 pies) without the Sprout wins. If two teams tie for the lead, play goes on.
+
+## How Alphabet Stuffing works
+
+1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** before starting the clock, then taps **Start the clock** (3, 5 or 10 minutes, set in the lobby; 10 by default). The letter ends early as soon as every connected team is done.
+2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm done** when finished (tap again to keep writing). The round ends when time runs out or every connected team is done. The TV only shows who is done, never answers.
+3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same as …**) or **Pull apart**, and go **Back** to earlier categories.
+4. **Scores.** The captain taps **Confirm scores**: only then are the round's points added. Unique answer 2, shared answer 1 each, blank or rejected 0.
+
+After the last letter (1, 3 or 5 letters), the highest total wins; ties are joint winners.
+
+**Editing categories and letters:** `games/alphabet-stuffing/categories.txt` lists the categories in order, one per line (add `[first or last word]` after a name to allow either word). `games/alphabet-stuffing/letters.txt` lists the letters that can be drawn; J, Q, U, V, X and Z are left out by default. Both files are read at the start of each game. A letter isn't drawn twice in one game.
+
+## How The Naughty List works
+
+1. **Lobby.** The captain picks **Length** (10, 20 or unlimited statements) and **Time** (20 s, 40 s or off). Needs 2 people, one per phone (totals only show once 4 have answered); with fewer, the captain can **Force play anyway**, for example alone to read through the statements, which then aren't marked as used. AI teams don't play, since made-up answers would spoil the totals.
+2. **Statement.** The TV shows "I have never…", a countdown and "5 of 7 answered", never *who*. Phones show **Yes, I have**, **No, never** and **Pass**; after tapping, just "Answer in", with **Change answer**. It closes when everyone has answered or time runs out. The captain can **Skip** (no result is shown) or **Close it now**.
+3. **Result.** Yes and No totals as two bars. If fewer than 4 people said yes or no, it says "Too few answers to keep it secret" instead. Passes are never counted or mentioned.
+4. **End.** Guiltiest secret, Purest hearts, Room divider and the Naughty List meter, all built from the totals.
+
+**Privacy:** individual answers live only in the server's memory while a statement is open, and are deleted when it closes: never logged, saved or sent to any screen. Everyone, the captain included, sees the same thing. If everyone says yes, though, the secret's out.
+
+**Statements:** `games/naughty-list/nice.txt`, one ending per line (the game adds "I have never"), `#` for comments. It is read at the start of each game, so family ones can be added. Statements already shown are remembered in `data/used-nice.json`.
+
+**Optional content pack:** a private content folder can add another version, loaded only from the folder named by `ADULT_CONTENT_DIR` (it must hold a `naughty.txt`). Without it, nothing about it appears on any screen. Its content is not part of this repository or of any image; in Docker, mount it read-only with `compose.adult.yaml`. Desktop and store builds must never read this variable.
+
+## Questions
+
+Questions live in `games/odd-sprout-out/questions.txt`, one per line, with `#` for comments. Lines starting with `##` begin a section, such as `## Christmas` or `## Food and home`.
+
+**Christmas mode:** in the lobby the captain can set **Questions** to **Christmas only 🎄** on their phone, or anyone can tap **🎄 Christmas questions only** on the TV. Then only questions in sections with "Christmas" in their name come up. To put family in-jokes into Christmas mode, add them under a section such as `## Christmas family in-jokes`. The file is read again at the start of every game, so you can add family in-jokes while the server is running.
+
+Questions already asked are remembered in `data/used.json` so they don't repeat across evenings; when every question has been used the list starts again. Delete that file to reset it.
+
+## If something goes wrong
+
+**Phones can't connect**
+- The phone must be on the **same Wi-Fi** as the laptop. **Guest networks** usually stop devices from seeing each other ("client isolation" or "AP isolation"). Use the main network, or turn isolation off in the router settings.
+- **Firewall:** the first time you run it, Windows or macOS may ask whether to allow Node to accept incoming connections. Allow it on private networks. On Windows, check that the Wi-Fi is set to a *Private* network. On Linux with `ufw`: `sudo ufw allow 3000/tcp`.
+- **VPN:** a VPN on the laptop or the phone can stop local connections. Turn it off for the evening, or set `HOST` to the laptop's Wi-Fi address.
+- **Wrong address in the QR code:** the terminal lists every address it found. Restart with `HOST=` set to the one on your Wi-Fi.
+- If "localhost" works on the laptop but nothing works from phones, it is almost always one of the above.
+
+**A phone locks or drops off Wi-Fi.** Just unlock it: it reconnects by itself and returns to the right screen, with any half-typed answer kept. A team that's away doesn't hold the question up and shows greyed out on the TV.
+
+**A phone was swapped or its browser cleared.** Join again with exactly the same team name: you take the team over, pies and all (only while the old phone is disconnected).
+
+**The captain's phone dies.** After 20 seconds the captain role passes to the team that has been in the game longest.
+
+**The laptop or server restarted.** A snapshot is saved after every scored round. Within 12 hours, the TV lobby offers **Resume last game**; phones reconnect by themselves.
+
+**The TV page was refreshed.** It comes straight back to the same screen.
+
+## For developers
+
+```
+server.js                  HTTP, SSE, static files, LAN address
+hub/room.js                teams, captain, connections, active game
+games/index.js             game registry
+games/odd-sprout-out/
+  index.js                 module entry: wires the question file to the game
+  game.js                  rules and phases, no I/O
+  matching.js              answer normalising and grouping, pure
+  deck.js                  questions.txt and used.json
+  questions.txt            one question per line, # for comments, ## for sections
+  bot.js                   AI team: prompt and answer clean-up
+  tv.js  phone.js          client views
+games/alphabet-stuffing/
+  index.js                 module entry: reads categories.txt and letters.txt
+  game.js                  rules, phases and review scoring, no I/O
+  checking.js              letter checks, duplicate keys, near matches
+  bot.js                   AI team: JSON prompt and answer checks
+  tv.js  phone.js client.css
+games/naughty-list/
+  index.js                 module entry: reads nice.txt (and the optional pack via ADULT_CONTENT_DIR)
+  game.js                  rules and phases; answers held in memory only, no I/O
+  statements.js            statement files and used-*.json
+  tv.js  phone.js client.css
+  client-adult.js/.css     the optional pack's screens: served only when it is set up
+hub/adult.js               finds the optional content pack
+games/shared/text.js       answer normalising shared by both games
+public/js/hub-ui.js        lobby pieces shared by games (game picker, rename)
+hub/ai.js                  model server connection: probing, model choice, settings.json, queue
+hub/ai-player.js           plays for an AI team: timing, cancelling, retries; games supply bots.turn
+hub/llm.js                 starts llama-server with Phi-4 Mini (npm run phi4)
+scripts/get-model.js       downloads Phi-4 Mini
+public/                    index.html (TV), join.html (phone), js, css, fonts
+test/
+data/                      settings.json, snapshot.json and used.json (created at runtime)
+models/                    downloaded model files (not in git)
+```
+
+- The server sends the **full state** to every client on every change over Server-Sent Events; clients send actions with `POST /api/action`. Phones send answer drafts while typing, and drafts never trigger a broadcast.
+- To add a game, make a folder under `games/` with a module that follows the contract in `SPEC.md` section 4.6, plus `tv.js` and `phone.js` exporting `render(root, state, api)`, and list it in `games/index.js`. The hub doesn't change.
+- Only `tv.js`, `phone.js`, `checking.js` and `client*.js`/`.css` files in `games/`, plus `games/shared/*.js`, are served to browsers.
+- Fonts: Bagel Fat One and Figtree, both under the SIL Open Font License (see `public/fonts/`). QR codes: `qrcode-generator` (MIT).
+
+## Licence
+
+- **Code:** GNU Affero General Public License v3.0 or later: see [LICENSE](LICENSE). You may use, change and even sell it, but you must share your source, including for hosted versions.
+- **Game content** (questions, categories, statements): free for non-commercial use under CC BY-NC-SA 4.0: see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
+- **The name "Tellyfuffle" and its logo** are not licensed: versions you change or redistribute need a different name.
+- **Fonts:** the SIL Open Font License (see `public/fonts/`).
+
+Copyright (C) 2026 Stuart Harding. Issues are welcome, but outside code and content can't be accepted for now.

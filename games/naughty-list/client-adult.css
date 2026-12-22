@@ -1,0 +1,10 @@
+/* The Naughty List: styles for the adults-only parts (client-adult.js). Served only when the
+   adult content pack is set up. */
+
+.badge.adults { background: var(--cranberry); color: #fff; border-color: var(--cranberry); }
+.phone .consent .badge.big { font-size: 22px; align-self: flex-start; margin: 0; }
+.phone .consent-buttons { display: grid; gap: 12px; margin-top: 8px; }
+.phone .adult-check { background: var(--paper); border: 3px solid var(--cranberry); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; margin: 10px 0; }
+.phone .adult-check p { margin: 0; }
+.phone .consent, .phone .sitting-out, .phone .waiting { display: flex; flex-direction: column; gap: 10px; }
+.phone .waiting .btn.big { width: 100%; }

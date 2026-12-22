@@ -1,0 +1,22 @@
+# docker compose up --build
+# Host networking on purpose (Linux): the app reaches a model server on the host's
+# localhost:8080, and sees the real LAN address for the QR code. See README for a
+# bridge-network alternative.
+services:
+  party-games:
+    build: .
+    image: bs-games:latest
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PORT: ${PORT:-3000}
+      HOST: ${HOST:-}
+      AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8080}
+      AI_API_KEY: ${AI_API_KEY:-}
+      PHI4_MODEL: ${PHI4_MODEL:-}
+    volumes:
+      - party-data:/data
+    stop_grace_period: 10s
+
+volumes:
+  party-data:

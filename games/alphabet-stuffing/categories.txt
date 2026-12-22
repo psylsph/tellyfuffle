@@ -1,0 +1,15 @@
+# Alphabet Stuffing categories, in the order they are asked.
+# One per line; # for comments. Reloaded at the start of every game.
+# Add [first or last word] when either the first or the last word may start with the letter.
+Boy's name
+Girl's name
+Music artist or band [first or last word]
+Plant or flower
+Fruit or vegetable
+Colour
+City or town
+County
+Country
+Animal
+Book character [first or last word]
+Item of food

@@ -1,0 +1,10 @@
+# Adds the private adult content pack to the container, read-only. Never copy it into the image.
+#   ADULT_CONTENT_HOST_DIR=../tellyfuffle-adult/content \
+#     docker compose -f compose.yaml -f compose.adult.yaml up --build -d
+# Without this file, The Naughty List is the family version only.
+services:
+  party-games:
+    environment:
+      ADULT_CONTENT_DIR: /adult
+    volumes:
+      - ${ADULT_CONTENT_HOST_DIR:?set ADULT_CONTENT_HOST_DIR to the adult content folder}:/adult:ro

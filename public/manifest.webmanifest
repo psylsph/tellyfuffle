@@ -1,0 +1,13 @@
+{
+  "name": "Odd Sprout Out",
+  "short_name": "Sprout TV",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#DFE8B8",
+  "theme_color": "#1F3A1C",
+  "icons": [
+    { "src": "/img/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/img/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

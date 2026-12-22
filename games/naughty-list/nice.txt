@@ -1,0 +1,90 @@
+# The Naughty List: Nice version. All the family, 8 and up. Silly, mild mischief.
+# One statement per line, without "I have never" and without a full stop: the game adds those.
+# "#" starts a comment. This file is read at the start of each game, so add family ones any time.
+#
+# Content limits: nothing about non-consensual acts, abuse, self-harm, eating or weight,
+# serious crime, or protected characteristics.
+
+# ---- From the specification
+re-wrapped a present and given it to someone else
+peeked at a present before Christmas Day
+pretended to love a present I didn't like
+eaten chocolate before breakfast on Christmas morning
+opened more than one advent calendar door in a day
+fed a sprout to the dog
+hidden a sprout under something on my plate
+fallen asleep before the pudding arrived
+blamed someone else for eating the last mince pie
+forgotten to buy someone a present
+bought a present on Christmas Eve
+bought myself a present and wrapped it
+lost the end of the sticky tape and given up
+wrapped something so badly I had to start again
+worn pyjamas all day on Christmas Day
+knocked over a Christmas tree
+broken a decoration and kept quiet about it
+broken a new toy or gadget on the day I got it
+cheated at a board game at Christmas
+stormed off during a family game
+sung the wrong words to a carol and carried on
+hidden in the loo to avoid the washing up
+eaten so much I had to undo a button
+eaten Christmas leftovers for breakfast
+left the decorations up well into January
+written a thank-you message for a present I couldn't remember
+shaken a present to work out what it was
+swapped a cracker prize with someone when they weren't looking
+stayed awake trying to hear Father Christmas
+used a gift bag that still had someone else's name on it
+
+# ---- New
+pretended to be asleep to get out of helping with the dinner
+taken the chocolates off the tree and left the empty wrappers hanging
+peeled back the corner of a present and stuck it down again
+given a pet a better present than a person
+given a present back to the person who gave it to me
+hidden the remote so I could choose what we watched
+told someone I'd done my thank-you letters when I hadn't
+hung an ugly bauble round the back of the tree
+moved someone else's decoration when they weren't looking
+blamed the cat for something that was my fault
+moved the presents so mine were at the front
+fallen asleep in front of the telly on Christmas afternoon
+sung a Christmas song so loudly someone asked me to stop
+put the star on top of the tree when it wasn't my turn
+opened a present that was meant for someone else
+kept a present I'd bought for someone else because I liked it too much
+said "it's exactly what I wanted" when it really wasn't
+counted my presents to check I had as many as everyone else
+wrapped a present in newspaper because the paper ran out
+used half a roll of sticky tape on one present
+hidden a present so well I couldn't find it on Christmas Day
+found a present I'd forgotten to give last year
+got stuck halfway into a Christmas jumper
+worn a Christmas jumper back to front all day without noticing
+pulled a cracker on my own
+kept my paper hat on all day
+laughed at a cracker joke before I'd finished reading it out
+told the same cracker joke every single year
+mouthed the answer to someone during charades
+let someone win a game on purpose at Christmas
+hidden so well in hide and seek that everyone gave up looking
+fallen off a sledge in front of everyone
+given a snowman someone else's hat without asking
+brought a snowball indoors and thrown it
+hidden the last of the Christmas chocolates for myself
+picked all the best ones out of the tin of chocolates
+put an empty wrapper back in the chocolate tin
+drunk the milk that was left out for Father Christmas
+written a letter to Father Christmas that was mostly complaints
+watched the same Christmas film three times in one week
+cried at a Christmas advert on the telly
+gone carol singing knowing only the first verse
+sneaked downstairs before everyone else on Christmas morning
+woken the whole house up far too early on Christmas morning
+forgotten which present was from whom
+got a Christmas card and had no idea who it was from
+stuck a bow on my head and told everyone I was a present
+played Christmas music before the first of December
+dressed the dog up as a reindeer
+broken a New Year's resolution by the second of January

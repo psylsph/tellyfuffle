@@ -1,0 +1,6 @@
+node_modules/
+data/
+models/
+*.tmp
+.env
+content/adult/

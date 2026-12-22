@@ -1,0 +1,20 @@
+{
+  "name": "tellyfuffle",
+  "version": "1.0.0",
+  "description": "Self-hosted big-screen party games: Odd Sprout Out, Alphabet Stuffing and The Naughty List.",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "get-model": "node scripts/get-model.js",
+    "test": "node --test --test-timeout=60000 \"test/*.test.js\"",
+    "phi4": "node scripts/serve-phi4.js"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.4.4"
+  }
+}

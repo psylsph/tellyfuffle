@@ -1,0 +1,153 @@
+# Odd Sprout Out questions
+# One question per line. Lines starting with a single # are comments.
+# Lines starting with ## start a section. In Christmas mode, only questions in sections
+# with "Christmas" in their name are asked.
+# This file is reloaded at the start of every game: add your own family in-jokes at the bottom.
+
+## Christmas
+Name something that always goes missing on Christmas morning.
+What's the best thing to put in a sandwich on Boxing Day?
+What's the best Christmas film?
+What's the first thing you'd eat from a selection box?
+Name something you'd find on top of a Christmas tree.
+Which part of Christmas dinner would you give to the dog?
+Who falls asleep first on Christmas Day?
+What's the worst present you could get from a cracker?
+Who's the best reindeer?
+What colour is the best bauble?
+Name a place you'd hide a present.
+What do you leave out for Father Christmas on Christmas Eve?
+What do people buy far too much of at Christmas?
+Which chocolate is always left at the bottom of the tin?
+What's the best Christmas song?
+What's the worst Christmas song?
+Name something that's hard to wrap.
+What do people argue about on Christmas Day?
+Name a pantomime character.
+What's the best topping for a Christmas pudding?
+Name a board game families play at Christmas.
+What would a snowman want for Christmas?
+Name something you'd find in a Christmas stocking.
+What would ruin Christmas dinner?
+What does Father Christmas smell of?
+How many mince pies is too many?
+Name something you'd see in a nativity play.
+What's the first thing Father Christmas does when he gets home?
+Name a smell that reminds you of Christmas.
+What's the most annoying thing about fairy lights?
+Name something people wear only at Christmas.
+What's the worst thing to make with leftover sprouts?
+Name a Christmas job you'd hate to do.
+Who or what gets the blame for a bad smell after Christmas dinner?
+What's the worst thing to find in an advent calendar?
+Name a toy the elves must be fed up of making.
+Name a winter sport.
+Where would Father Christmas go on his summer holiday?
+What's the best thing to do on a snow day?
+Name a food you only eat at Christmas.
+What could you use for a snowman's nose if you had no carrot?
+Name something people make a New Year's resolution about.
+Name a present grown-ups pretend to love.
+Name something people decorate at Christmas besides the tree.
+
+## Food and home
+Name something you'd find at the back of a kitchen drawer.
+Which vegetable would make the worst pet?
+What's the best thing to put on toast?
+Name a food that's better cold.
+What's the best crisp flavour?
+Name something people dunk in tea.
+Which pizza topping causes the most arguments?
+Name something you always forget to buy at the shops.
+What's the best thing to have with chips?
+Name a fruit you'd find in a fruit bowl.
+What's the messiest food to eat?
+Name a cereal people eat for breakfast.
+Name something you'd put in a stir-fry.
+Name something you'd find in a picnic basket.
+Which room in the house is the messiest?
+Name something people lose down the back of the sofa.
+What's the most boring household chore?
+Name something you'd find under a bed.
+What's the best biscuit?
+Name a food that's hard to eat politely.
+Name something people keep in the shed.
+What's the best flavour of ice cream?
+Name something you'd find in a lunchbox.
+Name something you'd put in a salad.
+Name a soup.
+Name a cake you'd have at a birthday party.
+
+## People and life
+Name a job you'd hate to do in the rain.
+What does everyone pretend to like?
+Name something people do when they can't sleep.
+What's the first thing people do when they wake up?
+Name a reason to be late for school.
+What do grown-ups always say to children?
+Name something you'd take to a desert island.
+What do people do while waiting for a bus?
+Name a job you'd love to do for one day.
+What's the worst thing to forget on holiday?
+Name a reason to ring a friend.
+What's the best thing about being a grown-up?
+Name something people collect.
+What do people shout at the telly?
+Name something that's always too loud.
+What makes a good teacher?
+Name a hobby you can do sitting down.
+What do people do on a rainy Sunday?
+Name something you need to do before going to bed.
+Name something you can do with your eyes closed.
+Name something people are scared of.
+What's the most useful thing in a school bag?
+Name a superpower you'd want for a week.
+What would you do with a free afternoon?
+
+## Animals and nature
+Name an animal that would be a terrible babysitter.
+Which animal would win a talent show?
+Name a sound you'd hear on a farm.
+Which animal would be the worst at hide and seek?
+Name an animal you'd see at the seaside.
+Which animal has the best tail?
+Name an animal that's bigger than a sheep.
+What would a cat buy with a million pounds?
+Name a bird you'd see in the garden.
+Which animal would make the best school teacher?
+Name something you'd find in a rock pool.
+What would a dog want for its birthday?
+Name a creepy-crawly.
+Which animal would be the best at football?
+Name an animal that would be good at maths.
+Name a type of weather everyone moans about.
+
+## Places, things and fun
+Name something you'd buy in a gift shop.
+Name a famous London landmark.
+What's the best thing about a theme park?
+Name something you'd see at a football match.
+Which sport would be the funniest to watch on ice?
+Name something you'd pack for a camping trip.
+Name a game you'd play in the playground.
+What's the best ride at a funfair?
+Name something you'd find in a museum.
+Name something that has wheels.
+What would you buy first if you won the lottery?
+Name a place you'd go on a school trip.
+Name something you'd find in a toolbox.
+Name a musical instrument that's hard to play quietly.
+Name a superhero.
+What's the best thing to do at the park?
+Name something that's always sticky.
+Name a fairy tale character.
+Name something you'd see in a castle.
+What's the best colour for a car?
+Name something that's round.
+Name a magic trick.
+What's the best thing to find in your coat pocket?
+Name a thing that bounces.
+
+## Family in-jokes
+# Add your own below. For in-jokes that should also come up in Christmas mode,
+# start a section called "## Christmas family in-jokes".
