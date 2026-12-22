@@ -24,6 +24,18 @@ async function until(pred, ms = 2000) {
 
 // ---- reading replies ---------------------------------------------------------------
 
+test('song and film questions accept longer titles, but not sentences', () => {
+  const ask = (question) => osoTurn({ phase: 'question', playing: true, round: 1, question }, {});
+  const song = ask("What's the worst Christmas song?");
+  for (const t of ['All I Want for Christmas Is You', 'Rockin Around the Christmas Tree', "Santa Claus Is Comin' to Town", 'Last Christmas']) {
+    assert.equal(song.parse(t), t);
+  }
+  assert.equal(song.parse('Everyone pretends to like honesty a lot'), null);
+  assert.equal(song.parse('The worst Christmas song is Last Christmas'), null);
+  assert.ok(song.maxTokens > ask('Name a fruit.').maxTokens);
+  assert.equal(ask('Name a fruit.').parse('All I Want for Christmas Is You'), null, 'only for titles');
+});
+
 test('cleanReply tidies model output and rejects hedges', () => {
   assert.equal(cleanReply('Tinsel.'), 'Tinsel');
   assert.equal(cleanReply('"Mince pie"\nBecause...'), 'Mince pie');

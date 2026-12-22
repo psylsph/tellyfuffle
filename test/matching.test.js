@@ -8,12 +8,45 @@ const SHOULD_MATCH = [
   ['ice-cream', 'icecream'],
   ['seven', '7'],
   ['brocoli', 'broccoli'],
+  ['Rudolph', 'Rudolf'],
+  ['Santa', 'Father Christmas'],
+  ['Santa Claus', 'Father Christmas'],
+  ['Santa', 'santa clause'],
+  ['Father Xmas', 'Father Chrismas'],
+  ["Santa's sleigh", "Father Christmas's sleigh"],
+  ['Santa hat', 'A Santa Claus hat'],
+  ['twenty one', '21'],
+  ['twenty-one', '21'],
+  ['thirty', '30'],
+  ['a hundred', '100'],
+  ['one hundred and one', '101'],
+  ['two hundred and fifty', '250'],
+  ['a thousand', '1,000'],
+  ['a million', '1000000'],
+  ['a dozen', '12'],
+  ['two dozen', '24'],
+  ['half a dozen', '6'],
+  ['10 pies', 'ten'],
+  ['10pies', 'ten mince pies'],
+  ['Granddad', 'Grandad'],
+  ['Auntie Margaret', 'Auntie Margret'],
 ];
 const SHOULD_NOT = [
   ['horse', 'house'],
   ['goose', 'moose'],
   ['1990', '1991'],
   ['cat', 'hat'],
+  ['Grandma', 'Grandpa'],
+  ['My grandma', 'Grandpas'],
+  ["Grandma's snoring", "Grandpa's snoring"],
+  ['Uncle Bob', 'Uncle Rob'],
+  ['Santa', 'Christmas'],
+  ['Santa', 'Father'],
+  ['Santa', 'Santander'],
+  ['Santa', "Santa's sleigh"],
+  ['twenty', 'twenty one'],
+  ['dozens', '12'],
+  ['hundreds and thousands', '1100'],
 ];
 
 for (const [a, b] of SHOULD_MATCH) {
@@ -54,6 +87,19 @@ test('groupAnswers groups and sets blanks aside', () => {
   ]);
   assert.deepEqual(groups, [['a', 'b'], ['c', 'e'], ['f']]);
   assert.deepEqual(blanks, ['d']);
+});
+
+test('Grandma and Grandpa stay apart, even with Granda between them', () => {
+  const texts = ['Grandma', 'Grandpa', 'Dad', 'Dad', 'Granda'];
+  const { groups } = groupAnswers(texts.map((text, i) => ({ teamId: String(i), text })));
+  assert.deepEqual(groups, [['0'], ['1', '4'], ['2', '3']]);
+});
+
+test('numbers inside longer answers', () => {
+  assert.equal(normalise('A Hundred and One Dalmatians'), '101dalmatian');
+  assert.equal(normalise('seven up'), '7up');
+  assert.equal(normalise('hundreds and thousands'), 'hundredandthousand');
+  assert.equal(normalise('salt and vinegar'), 'saltandvinegar');
 });
 
 test('typo merging joins clusters', () => {

@@ -167,7 +167,7 @@ The computer makes a first pass; the captain has the final say.
 
 **Normalise:** Unicode NFKD and strip accents; lowercase; `&` to `and`; remove punctuation; drop a leading a/an/the/my; number words zero to twenty to digits; singularise each word; remove spaces.
 
-**Group:** exact match on the normalised form first. Then allow one typo (insert, delete, substitute or swap) only if both answers have 6+ characters, share a first letter and contain no digits.
+**Group:** exact match on the normalised form first. Then allow one typo (insert, delete, substitute or swap) only if both answers have 6+ characters, share a first letter and contain no digits. Some near-identical answers are never joined as typos: Grandma and Grandpa, or relatives with different short names (Uncle Bob, Uncle Rob). Numbers in words match digits ("a dozen", "12"). Santa, Santa Claus and Father Christmas are the same answer.
 
 | Should match | Should not match |
 |---|---|

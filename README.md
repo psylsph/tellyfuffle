@@ -2,7 +2,7 @@
 
 Big-screen party games for the family.
 
-**[Website](https://psylsph.github.io/tellyfuffle/)**
+**[Website](https://psylsph.github.io/tellyfuffle/)** · **[Step-By-Step Set-Up Guide](https://psylsph.github.io/tellyfuffle/setup.html)**
 
 <a href="https://www.buymeacoffee.com/psylsph" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy Me a Coffee" width="217" height="60"></a>
 
@@ -138,7 +138,7 @@ When the server restarts, open TV and phone pages reload themselves, so they alw
 ## How a round works
 
 1. The TV shows a question. Each team types an answer on their phone and taps **Lock It In**. Answers can be changed until time runs out, and an answer that isn't locked in still counts.
-2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "seven" and "7" as the same). The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
+2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "twenty-one" and "21", or "Santa" and "Father Christmas", as the same). The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
 3. The captain taps **Serve The Pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
 4. If exactly one team is on its own, it takes the Sprout. A Sprout holder who gives the top answer two questions running eats the Sprout and gets rid of it.
 5. Every fourth question is **Second Helpings**: 2 pies.

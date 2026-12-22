@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="all-year">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Tellyfuffle: a step-by-step guide</title>
+  <meta name="description" content="How to get Tellyfuffle running on Windows, Mac or Linux, put it on your TV and get everyone's phones connected.">
+  <meta property="og:title" content="Set up Tellyfuffle">
+  <meta property="og:description" content="From download to first question, one step at a time.">
+  <meta property="og:url" content="https://psylsph.github.io/tellyfuffle/setup.html">
+  <meta property="og:image" content="https://psylsph.github.io/tellyfuffle/screenshots/tv-lobby.png">
+  <link rel="canonical" href="https://psylsph.github.io/tellyfuffle/setup.html">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="guide">
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="./"><img src="img/icon.svg" alt="" width="44" height="44">Tellyfuffle</a>
+    <a href="#help">Something Not Working?</a>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap">
+      <h1>Set It Up</h1>
+      <p class="lede">You only do steps 1 to 3 once. After that, starting a game night is one command.</p>
+      <ul class="need">
+        <li><strong>A computer</strong>Windows, Mac or Linux. It runs the game.</li>
+        <li><strong>A TV</strong>Connected to the computer, by HDMI cable for example.</li>
+        <li><strong>Phones</strong>On the same Wi-Fi as the computer. There's no app to install.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="picker" role="group" aria-label="Your computer">
+        <span>My computer is:</span>
+        <button type="button" data-os="windows">Windows</button>
+        <button type="button" data-os="mac">Mac</button>
+        <button type="button" data-os="linux">Linux</button>
+      </div>
+      <ol class="walk">
+        <li>
+          <h3>Install Node</h3>
+          <p>Node is the free program that runs the game. You need version 22 or later.</p>
+          <p class="os windows mac"><a href="https://nodejs.org/en/download">Download it from nodejs.org</a>, open the installer and accept the standard options.</p>
+          <p class="os linux"><span class="os-name">Linux: </span>Use your package manager if it has version 22 or later, or follow the instructions at <a href="https://nodejs.org/en/download">nodejs.org</a>.</p>
+        </li>
+        <li>
+          <h3>Download Tellyfuffle</h3>
+          <p><a class="btn primary" href="https://github.com/psylsph/tellyfuffle/archive/refs/heads/main.zip">Download The ZIP</a></p>
+          <p class="os windows"><span class="os-name">Windows: </span>Right-click the downloaded file and choose <strong>Extract All</strong>. Open the new folder until you can see a file called <code>package.json</code>.</p>
+          <p class="os mac"><span class="os-name">Mac: </span>Double-click the downloaded file to unpack it. You'll get a folder called <code>tellyfuffle-main</code>.</p>
+          <p class="os linux"><span class="os-name">Linux: </span>Unpack it. You'll get a folder called <code>tellyfuffle-main</code>.</p>
+        </li>
+        <li>
+          <h3>Open A Command Window And Install</h3>
+          <p class="os windows"><span class="os-name">Windows: </span>In that folder, click the address bar at the top, type <code>cmd</code> and press <kbd>Enter</kbd>. A black window opens.</p>
+          <p class="os mac"><span class="os-name">Mac: </span>Open the <strong>Terminal</strong> app. Type <code>cd</code> and a space, drag the <code>tellyfuffle-main</code> folder onto the window, then press <kbd>Return</kbd>.</p>
+          <p class="os linux"><span class="os-name">Linux: </span>Open a terminal in the <code>tellyfuffle-main</code> folder.</p>
+          <p>Then run this. It needs the internet, but only this once:</p>
+          <div class="cmd"><pre>npm install</pre></div>
+        </li>
+        <li>
+          <h3>Start The Game</h3>
+          <p>In the same window, run:</p>
+          <div class="cmd"><pre>npm start</pre></div>
+          <p>The game opens in your web browser. If your computer asks whether to let Node accept connections, <strong>allow it on private networks</strong>. Phones can't join without that.</p>
+          <p>Leave the command window open while you play. To stop the game, press <kbd>Ctrl</kbd> + <kbd>C</kbd> in it.</p>
+        </li>
+        <li>
+          <h3>Put It On The TV</h3>
+          <p>Move the browser window to the TV and make it full screen<span class="os windows linux"> with <kbd>F11</kbd></span><span class="os mac"> with the green button</span>. Click it once to turn the sound on.</p>
+          <div class="tv"><img src="screenshots/tv-lobby.png" width="1280" height="720" alt="The TV lobby, with a QR code to scan and the teams that have joined."></div>
+        </li>
+        <li>
+          <h3>Join With Your Phones</h3>
+          <p>Scan the QR code on the TV with the phone's camera, open the link, type a team name and tap <strong>Join</strong>.</p>
+          <p>The first team to join is the <strong>captain</strong>. Their phone picks the game and has the <strong>Start The Game</strong> button. Odd Sprout Out and Alphabet Stuffing need three teams, and The Naughty List needs two people.</p>
+        </li>
+      </ol>
+      <h2>Next Time</h2>
+      <p>Open a command window in the folder, as in step 3, and run <code>npm start</code>. That's all.</p>
+    </div>
+  </section>
+
+  <section id="help">
+    <div class="wrap">
+      <h2>Something Not Working?</h2>
+      <details open>
+        <summary>A phone can't open the link</summary>
+        <div>
+          <p>Try these in order:</p>
+          <ol>
+            <li>Check the phone is on the <strong>same Wi-Fi</strong> as the computer, not on mobile data or a guest network. Guest networks usually stop devices seeing each other.</li>
+            <li>Turn off any <strong>VPN</strong> on the phone and the computer.</li>
+            <li>Check the computer's <strong>firewall</strong> allows Node on private networks. On Windows, also check the Wi-Fi is set to <strong>Private</strong> in the network settings.</li>
+            <li>The command window lists every address it found. If the QR code uses the wrong one, stop the game and start it with the right one, for example:</li>
+          </ol>
+          <div class="os windows"><p class="os-name">Windows:</p><div class="cmd"><pre>set HOST=192.168.1.20&amp;&amp; npm start</pre></div></div>
+          <div class="os mac linux"><p class="os-name">Mac and Linux:</p><div class="cmd"><pre>HOST=192.168.1.20 npm start</pre></div></div>
+        </div>
+      </details>
+      <details>
+        <summary>"npm" isn't recognised, or the command isn't found</summary>
+        <div><p>Node isn't installed, or the command window was already open when you installed it. Close the window, open a new one and try again. If that doesn't help, repeat step 1.</p></div>
+      </details>
+      <details>
+        <summary>It can't find package.json</summary>
+        <div><p>The command window is in the wrong folder. Unpacking the ZIP can leave one <code>tellyfuffle-main</code> folder inside another. Use the one that has <code>package.json</code> in it.</p></div>
+      </details>
+      <details>
+        <summary>There's no sound</summary>
+        <div><p>Click or tap anywhere on the TV page. Browsers only allow sound after that. Then check the sound button in the lobby, and that the computer is sending its sound to the TV.</p></div>
+      </details>
+      <details>
+        <summary>A phone locked, died or lost its connection</summary>
+        <div>
+          <p>Unlock it and it reconnects by itself, with any half-typed answer kept.</p>
+          <p>To carry on from a different phone, join with exactly the same team name while the old phone is disconnected. You keep the score.</p>
+          <p>If it was the captain's phone, another team takes over as captain after 20 seconds.</p>
+        </div>
+      </details>
+      <details>
+        <summary>The computer restarted in the middle of a game</summary>
+        <div><p>Start it again within 12 hours and tap <strong>Resume Last Game</strong> on the TV. In Odd Sprout Out and Alphabet Stuffing you go back to the last scored round.</p></div>
+      </details>
+      <p style="margin-top: 1.4em">Still stuck? <a href="https://github.com/psylsph/tellyfuffle/issues">Report a problem on GitHub</a> and say what you see on the screen.</p>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap">
+      <h2>More Ways To Play</h2>
+      <details>
+        <summary>Use an iPad with AirPlay</summary>
+        <div>
+          <ol>
+            <li>Start the game on the computer. In the command window, find the <strong>Phones join</strong> address, such as <code>http://192.168.1.20:3000/join</code>.</li>
+            <li>In Safari on the iPad, open that address without <code>join</code> on the end.</li>
+            <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open it from there so it fills the screen.</li>
+            <li>Hold the iPad sideways and start <strong>Screen Mirroring</strong> from Control Centre.</li>
+            <li>Tap the screen once for sound.</li>
+          </ol>
+        </div>
+      </details>
+      <details>
+        <summary>Add your own questions</summary>
+        <div>
+          <p>Open <code>games/odd-sprout-out/questions.txt</code> in any text editor and add one question per line. Save it, and they're in from the next game.</p>
+          <p>For The Naughty List, use <code>games/naughty-list/nice.txt</code> and write only the ending: the game adds "I have never".</p>
+        </div>
+      </details>
+      <details>
+        <summary>Get a newer version</summary>
+        <div><p>Download the ZIP again, unpack it to a new folder and run <code>npm install</code> there. Copy the <code>data</code> folder across to keep your settings and the list of questions you've already had, along with any question files you've changed.</p></div>
+      </details>
+      <details>
+        <summary>Run it all the time with Docker (Linux)</summary>
+        <div>
+          <p>For a home server with Docker and the Compose plugin:</p>
+          <div class="cmd"><pre>git clone https://github.com/psylsph/tellyfuffle.git
+cd tellyfuffle
+docker compose up --build -d</pre></div>
+          <p>Open <code>http://</code> followed by the server's address and <code>:6100</code> on the TV. The <a href="https://github.com/psylsph/tellyfuffle#run-it-in-docker">README</a> covers Docker on Mac and Windows, and the other settings.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Add AI teams when you're short of players</summary>
+        <div><p>If you run your own AI model server, two AI teams can join when only one team is playing. This one needs some technical know-how: see <a href="https://github.com/psylsph/tellyfuffle#playing-on-your-own-ai-teams">AI teams in the README</a>.</p></div>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p><a href="setup.html">Set-Up Guide</a> · <a href="https://github.com/psylsph/tellyfuffle">GitHub</a> · <a href="https://github.com/psylsph/tellyfuffle/issues">Report A Problem</a></p>
+    <p>Code: AGPL-3.0 or later. Questions and game content: CC BY-NC-SA 4.0. © 2026 Stuart Harding.</p>
+  </div>
+</footer>
+<script src="setup.js"></script>
+</body>
+</html>

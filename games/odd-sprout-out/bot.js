@@ -9,7 +9,7 @@ const BASE =
   'answer most British families would give. Use British words (sweets, not candy; crisps, not ' +
   'chips; Father Christmas; decorations, not ornaments). Always commit to one specific answer, ' +
   'even for opinion questions; never say it depends. Reply with the answer only: one to four ' +
-  'words, no quotes, no full stop, no explanation.';
+  'words, or the full title of a song or film, no quotes, no full stop, no explanation.';
 
 const EXAMPLES = [
   ['Name a fruit.', 'Apple'],
@@ -17,6 +17,13 @@ const EXAMPLES = [
   ['Name something you hang on a Christmas tree.', 'Baubles'],
   ['Name a hot drink.', 'Tea'],
 ];
+
+// Questions answered with a title, which can be longer than an ordinary answer.
+const ASKS_FOR_TITLE = /\b(songs?|carols?|films?|movies?|books?)\b/i;
+const MAX_WORDS = 4;
+const MAX_TITLE_WORDS = 9;
+// How a sentence about a title starts, rather than the title itself.
+const SENTENCE = /^(?:my|everyone|everybody|people|most|many|that|this|probably|definitely|the (?:best|worst|most|answer))\b/i;
 
 const HEDGE = /\b(depends|preference|varies|subjective|opinion|personal|as an ai|i (?:can|cannot|can't|would|think)|sorry)\b/i;
 
@@ -40,8 +47,12 @@ export function britishise(text) {
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
-/** Tidy a model reply into a game answer, or return null if it isn't usable. */
-export function cleanReply(text) {
+/**
+ * Tidy a model reply into a game answer, or return null if it isn't usable.
+ * @param {string} text
+ * @param {{title?: boolean}} [opts] title: the question asks for a song, film or book
+ */
+export function cleanReply(text, { title = false } = {}) {
   let s = stripThinking(text).split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? '';
   s = s.replace(/^(answer|my answer|a)\s*[:\-]\s*/i, '')
     .replace(/\s+[(\-–—].*$/, '') // "Turkey (because...)" or "Turkey - it's tradition"
@@ -49,8 +60,12 @@ export function cleanReply(text) {
     .replace(/[.!?;:,]+$/, '')
     .trim();
   if (!s || HEDGE.test(s)) return null;
-  if (s.split(/\s+/).length > 4) return null;
-  return [...britishise(s)].slice(0, 40).join('');
+  const count = s.split(/\s+/).length;
+  if (count > (title ? MAX_TITLE_WORDS : MAX_WORDS)) return null;
+  if (title && count > MAX_WORDS && SENTENCE.test(s)) return null;
+  // Titles keep their own words: "Santa Baby", not "Father Christmas Baby".
+  const out = title ? s.charAt(0).toUpperCase() + s.slice(1) : britishise(s);
+  return [...out].slice(0, 40).join('');
 }
 
 /**
@@ -59,10 +74,11 @@ export function cleanReply(text) {
  */
 export function turn(g, persona) {
   if (g.phase !== 'question' || !g.playing || g.myAnswer?.locked) return null;
+  const title = ASKS_FOR_TITLE.test(g.question);
   return {
     key: `${g.round}:${g.question}`,
     remainingMs: g.remainingMs ?? null,
-    maxTokens: 16,
+    maxTokens: title ? 24 : 16,
     // Everything before the last message is the same for every request, so the model server
     // can reuse its prompt cache; only the persona and the question are new each time.
     messages: [
@@ -70,7 +86,7 @@ export function turn(g, persona) {
       ...EXAMPLES.flatMap(([q, a]) => [{ role: 'user', content: q }, { role: 'assistant', content: a }]),
       { role: 'user', content: persona.flavour ? `(${persona.flavour})\n${g.question}` : g.question },
     ],
-    parse: cleanReply,
+    parse: (text) => cleanReply(text, { title }),
     submit: (act, text) => act('lock', { text: text ?? '' }),
   };
 }
