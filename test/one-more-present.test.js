@@ -233,6 +233,25 @@ test('the captain can choose for anyone, and a choice meant for an earlier turn 
   s.room.destroy();
 });
 
+test('fewer presents than slips: once the pile is empty, every turn is a steal', () => {
+  const s = setup({ extras: ['Gran'], settings: { presents: 8, stealLimit: 3 } });
+  s.act(0, 'start');
+  for (let i = 0; i < 20; i++) {
+    const id = s.reveal();
+    if (i < 8) assert.equal(s.act(0, 'take', { present: i + 1 }), true);
+    else if (s.tv().phase === 'turn') {
+      const loot = s.tv().presents.filter((p) => p.holder !== id && !p.taped).sort((a, b) => a.steals - b.steals);
+      assert.ok(s.act(0, 'take', { present: 1 }).error);
+      assert.equal(s.act(0, 'steal', { present: loot[0].number }), true);
+    }
+    assert.equal(total(s), 8);
+    s.act(0, 'next');
+  }
+  assert.equal(s.tv().phase, 'opening');
+  assert.equal(s.tv().stepCount, 8, 'every present is opened, and there are no leftovers');
+  s.room.destroy();
+});
+
 // ---- time ------------------------------------------------------------------------------------------
 
 test('no time limit by default; with one, a random present, or a skip if the pile is empty', () => {

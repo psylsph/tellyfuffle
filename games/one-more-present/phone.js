@@ -169,11 +169,11 @@ function lobbyScreen(api) {
       count = g.presentCount;
       if (!editing) countInput.value = String(count);
       const slips = g.settings.slips * g.players.length;
-      set(countNote, count < slips
-        ? h('span', { class: 'few' }, `⚠ That's fewer than the ${slips} slips in the hat, so some people may have to steal or miss out. `)
-        : count > slips ? `${plural(count - slips, 'present')} at least will be left over. ` : 'One for every slip in the hat. ',
-      g.settings.presents != null && count !== g.suggested
-        ? button(`Use ${g.suggested}`, busy(() => api.action('settings', { presents: null })), 'small') : null);
+      const limit = g.settings.stealLimit;
+      set(countNote, limit && count * (1 + limit) < slips
+        ? `${slips} slips in the hat. Everything could be taped up before they run out, so some may be skipped. More steals per present would help.`
+        : count < slips ? `${slips} slips in the hat. When the pile runs out, it's all stealing!`
+          : `${slips} slips in the hat. Have fewer presents than slips for more stealing.`);
       set(segs,
         seg('Slips Each', 'slips', [3, 4, 5], String),
         seg('Steals Before A Present Is Taped Up', 'stealLimit', [1, 2, 3, 0], (v) => (v ? String(v) : 'Unlimited')),

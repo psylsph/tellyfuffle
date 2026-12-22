@@ -221,11 +221,12 @@ Loaded only from the folder named by `ADULT_CONTENT_DIR` (its `naughty.txt`). Wi
 
 `lobby → draw → turn → result → draw … → opening → end`
 
-The app is the hat and the scorekeeper for **real presents** with numbered stickers. (Virtual presents, all on screen, aren't built.) Settings (default first): 5, 4 or 3 slips; steal limit 2, 1, 3 or unlimited; open all at the end or as soon as taken; unlimited, 20, 30 or 60 seconds; slips left shown or not; number of presents (suggested: slips × players).
+The app is the hat and the scorekeeper for **real presents** with numbered stickers. (Virtual presents, all on screen, aren't built.) Settings (default first): 5, 4 or 3 slips; steal limit 2, 1, 3 or unlimited; open all at the end or as soon as taken; unlimited, 20, 30 or 60 seconds; slips left shown or not; number of presents (starts at slips × players until the captain sets it).
 
 - **Players** are the phones plus people without phones, whom the captain adds and who live in the game's own state, not in the hub. 2 to 16 altogether. A phone joining in the lobby with the same name takes over. Nobody joins after the first draw. AI teams sit out.
 - **The hat** is shuffled once, at the start, with a fair shuffle. Never adjust for runs. Its order never leaves `game.js` except in the snapshot, and the drawn name isn't sent until the slip unfolds.
 - **Turns:** take one from the pile, or steal. Not your own, not a taped one. The captain can choose for anybody. Choices carry the turn number, so a late tap can't land in the next turn. The victim gets nothing back.
+- Fewer presents than slips is normal and part of the game: once the pile is empty, every turn is a steal. Never show it as a warning.
 - An empty pile with nothing to steal skips the slip. Out of time: a random present from the pile, or a skip if it's empty.
 - **Undo** reverses the last turn and puts its slip back on top of the hat, repeatedly. A slip that's out but not played goes back first, so the order is unchanged.
 - **Leaving** removes the player's slips and returns their presents to the pile with their steal counts. Undo can't go back past it.

@@ -118,4 +118,3 @@
 .phone .count-box .row { flex-wrap: nowrap; }
 .phone .count-box input { text-align: center; }
 .phone .count-box .step { font-size: 26px; min-width: 64px; padding: 4px 0; }
-.phone .few { color: var(--danger); font-weight: 700; }
