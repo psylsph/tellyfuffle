@@ -21,6 +21,7 @@ env:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: ubuntu-24.04, asset: llama-server-linux-x64 }
@@ -34,6 +35,15 @@ jobs:
         with:
           repository: ikawrakow/ik_llama.cpp
           ref: ${{ env.IK_COMMIT }}
+      - uses: actions/checkout@v6
+        with:
+          path: app
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Leave out the training code
+        # The server doesn't use it, and on Windows it clashes with the main library (llama_file).
+        run: sed -i -E '/^ *train\.(h|cpp) *\r?$/d' common/CMakeLists.txt
       - name: Build (Linux)
         if: runner.os == 'Linux'
         # Fully static, so it also runs in the Alpine-based Docker image. GGML_STATIC doesn't do
@@ -55,6 +65,11 @@ jobs:
           cp build/bin/Release/llama-server.exe "${{ matrix.asset }}"
       - name: Check it runs
         run: ./${{ matrix.asset }} --version
+      - name: Ask the real model a question
+        run: |
+          export LLAMA_SERVER="$(node -p 'path.resolve(process.argv[1])' "${{ matrix.asset }}")"
+          node app/scripts/get-model.js | tr '\r' '\n' | grep -v '[1-9]%'
+          node app/scripts/check-engine.js
       - run: cp LICENSE LICENSE-ik_llama.cpp.txt
       - uses: actions/upload-artifact@v5
         with:
