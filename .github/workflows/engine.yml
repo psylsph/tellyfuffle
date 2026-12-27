@@ -58,11 +58,16 @@ jobs:
       - name: Build (Windows)
         if: runner.os == 'Windows'
         # clang-cl, as ik_llama.cpp advises. No OpenMP and a static C runtime: one .exe, no DLLs.
+        # The runtime setting is ignored without the policy, as ik_llama.cpp asks for CMake 3.14.
         run: |
           cmake -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL $CMAKE_FLAGS \
-            -DGGML_OPENMP=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+            -DGGML_OPENMP=OFF -DCMAKE_POLICY_DEFAULT_CMP0091=NEW \
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
           cmake --build build --config Release --target llama-server -j 4
           cp build/bin/Release/llama-server.exe "${{ matrix.asset }}"
+          if grep -a -i -o -E '(msvcp|vcruntime|vcomp|libomp)[a-z0-9_.]*\.dll' "${{ matrix.asset }}"; then
+            echo "It needs those DLLs, which a clean PC may not have."; exit 1
+          fi
       - name: Check it runs
         run: ./${{ matrix.asset }} --version
       - name: Ask the real model a question
