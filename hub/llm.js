@@ -27,8 +27,8 @@ export const ENGINE = {
   tag: 'engine-5f857f3',
   url: 'https://github.com/psylsph/tellyfuffle/releases/download/',
   builds: {
-    'linux-x64': { asset: 'llama-server-linux-x64', sha256: null },
-    'win32-x64': { asset: 'llama-server-win32-x64.exe', sha256: null },
+    'linux-x64': { asset: 'llama-server-linux-x64', sha256: '1e5dcb693f923db1f1065fcc3cd4915633c550f16ac7284f8ede53074489d5ec' },
+    'win32-x64': { asset: 'llama-server-win32-x64.exe', sha256: '2aa36088764bf19cbf80894d3aab81f89ea50afca38fe47e57f566b0989c24ec' },
   },
 };
 
