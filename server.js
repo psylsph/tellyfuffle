@@ -12,6 +12,7 @@ import { themePage } from './hub/theme.js';
 import { games } from './games/index.js';
 import { adultStatementsFile } from './hub/adult.js';
 import { AiService } from './hub/ai.js';
+import { BuiltinModel } from './hub/llm.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -186,7 +187,7 @@ export async function startServer(opts = {}) {
     baseUrl: opts.aiBaseUrl ?? env('AI_BASE_URL') ?? 'http://localhost:8080',
     apiKey: opts.aiApiKey ?? env('AI_API_KEY'),
     phi4Model: opts.phi4Model ?? env('PHI4_MODEL'),
-    dataDir, log,
+    builtin: opts.builtin ?? null, dataDir, log,
   });
   ai?.refresh();
 
@@ -382,7 +383,9 @@ function cliOptions(argv) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const app = await startServer(cliOptions(process.argv.slice(2)));
+  const app = await startServer({
+    ...cliOptions(process.argv.slice(2)), builtin: new BuiltinModel({ root: ROOT, log: console.log }),
+  });
   try { fs.writeFileSync(PORT_FILE, String(app.port)); } catch { /* health check falls back to PORT */ }
   if (!env('NO_OPEN')) openBrowser(app.url);
   let stopping = false;

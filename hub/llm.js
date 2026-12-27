@@ -1,109 +1,221 @@
-// Optional helper for `npm run phi4`: finds the Phi-4 Mini model and starts llama-server with it
-// on the CPU, so AI teams have a model server. The game itself only talks to AI_BASE_URL.
+// The built-in model for AI teams: Gemma 4 E2B, run on this computer's CPU by ik_llama.cpp.
+// `npm run get-model` fetches both into the model folder. Nothing starts until an AI team needs
+// it, because it uses about 3 GB of memory. hub/ai.js decides when it is used.
 
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 
-export const DEFAULT_MODEL_FILE = 'microsoft_Phi-4-mini-instruct-Q4_K_M.gguf';
-export const MODEL_URL =
-  'https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/main/' + DEFAULT_MODEL_FILE;
+/** The model file: pinned to one revision, and checked after downloading. */
+export const MODEL = {
+  name: 'Gemma 4 E2B',
+  file: 'gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf',
+  url: 'https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf',
+  size: 2_620_370_976,
+  sha256: 'e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889',
+};
 
-/** Where to look for the model, in order. */
-export function modelCandidates(root) {
-  const home = os.homedir();
-  return [
-    process.env.LLM_MODEL,
-    path.join(root, 'models', DEFAULT_MODEL_FILE),
-    path.join(home, 'models', DEFAULT_MODEL_FILE),
-  ].filter(Boolean);
+/**
+ * Our own builds of ik_llama.cpp's llama-server, made by .github/workflows/engine.yml: it has no
+ * ready-made downloads. After publishing a new engine, copy its checksums here. A null checksum
+ * means that build isn't published yet, and get-model won't download it.
+ */
+export const ENGINE = {
+  tag: 'engine-5f857f3',
+  url: 'https://github.com/psylsph/tellyfuffle/releases/download/',
+  builds: {
+    'linux-x64': { asset: 'llama-server-linux-x64', sha256: null },
+    'win32-x64': { asset: 'llama-server-win32-x64.exe', sha256: null },
+  },
+};
+
+const EXE = process.platform === 'win32' ? '.exe' : '';
+export const ENGINE_FILE = `llama-server${EXE}`;
+
+/** Where get-model puts things: MODEL_DIR, or models/ in this folder. */
+export function modelDir(root) {
+  return process.env.MODEL_DIR?.trim() || path.join(root, 'models');
 }
 
+const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
+
+/** The model file: LLM_MODEL if set (and nothing else then), else the one get-model fetched. */
 export function findModel(root) {
-  return modelCandidates(root).find((p) => fs.existsSync(p)) ?? null;
+  const own = process.env.LLM_MODEL?.trim();
+  const file = own || path.join(modelDir(root), MODEL.file);
+  return isFile(file) ? file : null;
 }
 
-/** Find a llama-server binary: $LLAMA_SERVER, then PATH, then common install places. */
-export function findLlamaServer() {
-  if (process.env.LLAMA_SERVER) return fs.existsSync(process.env.LLAMA_SERVER) ? process.env.LLAMA_SERVER : null;
+let onPath; // looked up once: this is asked on every screen update
+function engineOnPath() {
+  if (onPath !== undefined) return onPath;
   try {
-    const p = execFileSync(process.platform === 'win32' ? 'where' : 'which', ['llama-server'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-      .split(/\r?\n/)[0].trim();
-    if (p) return p;
-  } catch { /* not on PATH */ }
-  const home = os.homedir();
-  const found = [];
-  for (const dir of ['/opt', '/usr/local/opt']) {
-    try {
-      for (const d of fs.readdirSync(dir)) if (/^llama/.test(d)) found.push(path.join(dir, d, 'llama-server'));
-    } catch { /* no such dir */ }
+    onPath = execFileSync(process.platform === 'win32' ? 'where' : 'which', ['llama-server'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/)[0].trim() || null;
+  } catch {
+    onPath = null;
   }
-  found.sort().reverse(); // newest build number first
-  found.push(
-    path.join(home, 'llama.cpp', 'build', 'bin', 'llama-server'),
-    path.join(home, 'repos', 'llama.cpp', 'build', 'bin', 'llama-server'),
-    '/usr/local/bin/llama-server',
-  );
-  return found.find((p) => fs.existsSync(p)) ?? null;
+  return onPath;
 }
 
-async function healthy(base, ms = 800) {
+/** A llama-server program: LLAMA_SERVER if set, ours, a local ik_llama.cpp build, then the PATH. */
+export function findEngine(root) {
+  const own = process.env.LLAMA_SERVER?.trim();
+  if (own) return isFile(own) ? own : null;
+  const home = os.homedir();
+  const known = [
+    path.join(modelDir(root), ENGINE_FILE),
+    path.join(home, 'ik_llama.cpp', 'build', 'bin', ENGINE_FILE),
+    path.join(home, 'repos', 'ik_llama.cpp', 'build', 'bin', ENGINE_FILE),
+  ].find(isFile);
+  return known ?? engineOnPath();
+}
+
+/** All the threads of a small computer; half of a bigger one, where the rest are hyper-threads. */
+export function threadCount(available = os.availableParallelism()) {
+  return available <= 4 ? available : Math.min(8, Math.max(4, Math.floor(available / 2)));
+}
+
+/** A port nothing is using. A fixed one can stay blocked for a minute after a restart. */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  });
+}
+
+async function healthy(url) {
   try {
-    const r = await fetch(base + '/health', { signal: AbortSignal.timeout(ms) });
-    return r.ok;
+    return (await fetch(`${url}/health`, { signal: AbortSignal.timeout(1000) })).ok;
   } catch {
     return false;
   }
 }
 
-/**
- * Get a running model server: starts llama-server on the CPU
- * with the Phi-4 Mini model (or reuses one already on the port).
- * Resolves to { url, stop(), started } or null if no model is available.
- */
-export async function startLlm({ root, log = console.log, port = Number(process.env.LLM_PORT ?? 8089) } = {}) {
-  const url = `http://127.0.0.1:${port}`;
-  if (await healthy(url)) {
-    log(`  A model server is already running at ${url}.`);
-    return { url, stop() {}, started: false };
+const MAX_FAILURES = 2;
+
+export class BuiltinModel {
+  /**
+   * @param {object} o
+   * @param {string} o.root the app's folder
+   * @param {(msg: string) => void} [o.log]
+   * @param {() => string|null} [o.model] finds the model file
+   * @param {() => string|null} [o.engine] finds the llama-server program
+   * @param {string[]} [o.engineArgs] put before our own arguments (tests)
+   * @param {number} [o.startTimeoutMs]
+   */
+  constructor(o = {}) {
+    this.name = process.env.LLM_MODEL?.trim() ? path.basename(process.env.LLM_MODEL.trim(), '.gguf') : MODEL.name;
+    this.log = o.log ?? (() => {});
+    this.findModel = o.model ?? (() => findModel(o.root));
+    this.findEngine = o.engine ?? (() => findEngine(o.root));
+    this.engineArgs = o.engineArgs ?? [];
+    this.startTimeoutMs = o.startTimeoutMs ?? 90_000;
+    this.state = 'off'; // off | starting | ready | error
+    this.error = null;
+    this.url = null;
+    this.child = null;
+    this.starting = null;
+    this.failures = 0;
+    this.stopped = false;
+    this.onChange = () => {};
+    this.kill = () => { this.child?.kill(); };
   }
-  const model = findModel(root);
-  if (!model) {
-    log('  No model found.');
-    log('            Run "npm run get-model" to download Phi-4 Mini (2.5 GB), or set LLM_MODEL.');
-    return null;
+
+  /** Are the model and the program both here? Looked up each time, so get-model can run late. */
+  installed() {
+    return !!this.findModel() && !!this.findEngine();
   }
-  const bin = findLlamaServer();
-  if (!bin) {
-    log('  llama-server not found.');
-    log('            Install llama.cpp, or set LLAMA_SERVER to its llama-server binary.');
-    return null;
+
+  setState(state, error = null) {
+    this.state = state;
+    this.error = error;
+    this.onChange();
   }
-  const threads = Number(process.env.LLM_THREADS) || Math.max(1, Math.min(8, Math.floor(os.availableParallelism() / 2)));
-  const args = [
-    '-m', model, '--host', '127.0.0.1', '--port', String(port),
-    '--device', 'none', '-ngl', '0', // CPU only
-    '-t', String(threads), '-c', '2048', '--parallel', '2',
-  ];
-  log(`  Starting ${path.basename(model)} on the CPU (${threads} threads)...`);
-  const child = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-  let tail = '';
-  child.stderr.on('data', (d) => { tail = (tail + d).slice(-2000); });
-  let exited = false;
-  child.on('exit', () => { exited = true; });
-  child.on('error', () => { exited = true; });
-  const stop = () => { if (!exited) child.kill('SIGTERM'); };
-  process.once('exit', stop);
-  for (let i = 0; i < 120 && !exited; i++) {
-    if (await healthy(url)) {
-      log(`  Model ready at ${url}.`);
-      return { url, stop, started: true };
+
+  /** Try again after repeated failures (the captain tapped Refresh or Test). */
+  retry() { this.failures = 0; }
+
+  /** Start it if it isn't running. Resolves to its address; rejects with a plain-English error. */
+  start() {
+    if (this.stopped) return Promise.reject(new Error('The game is shutting down.'));
+    if (this.state === 'ready') return Promise.resolve(this.url);
+    if (this.starting) return this.starting;
+    if (this.failures >= MAX_FAILURES) return Promise.reject(new Error(this.error));
+    this.starting = this.launch().catch((e) => {
+      this.failures += 1;
+      this.log(`  AI: ${e.message}`);
+      this.setState('error', e.message);
+      throw e;
+    }).finally(() => { this.starting = null; });
+    return this.starting;
+  }
+
+  async launch() {
+    const model = this.findModel();
+    const engine = this.findEngine();
+    if (!model || !engine) throw new Error("The built-in model isn't installed: run \"npm run get-model\".");
+    this.setState('starting');
+    const threads = Number(process.env.LLM_THREADS) || threadCount();
+    this.log(`  AI: starting the built-in model, ${this.name} (${threads} threads)...`);
+    const port = await freePort();
+    if (this.stopped) throw new Error('The game is shutting down.');
+    const url = `http://127.0.0.1:${port}`;
+    const child = spawn(engine, [...this.engineArgs,
+      '-m', model, '--host', '127.0.0.1', '--port', String(port),
+      '-t', String(threads), '-c', '4096', '-np', '1', '--jinja', '--log-disable', // or it leaves a llama.log behind
+    ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    this.child = child;
+    process.once('exit', this.kill);
+    let tail = '';
+    let ended = null;
+    child.stderr.on('data', (d) => { tail = (tail + d).slice(-2000); });
+    const end = (why) => {
+      if (ended) return;
+      ended = why;
+      process.off('exit', this.kill);
+      if (this.child !== child) return;
+      this.child = null;
+      this.url = null;
+      // It died while in use: the next request starts it again.
+      if (this.state === 'ready' && !this.stopped) {
+        this.log('  AI: the built-in model stopped unexpectedly.');
+        this.setState('off');
+      }
+    };
+    child.once('error', (e) => end(e.message));
+    child.once('exit', (code, signal) => end(signal ?? `code ${code}`));
+
+    const giveUp = Date.now() + this.startTimeoutMs;
+    while (!ended && Date.now() < giveUp) {
+      if (await healthy(url)) {
+        if (ended) break;
+        this.url = url;
+        this.failures = 0;
+        this.log('  AI: the built-in model is ready.');
+        this.setState('ready');
+        return url;
+      }
+      await new Promise((r) => setTimeout(r, 200));
     }
-    await new Promise((r) => setTimeout(r, 500));
+    if (this.stopped) throw new Error('The game is shutting down.');
+    if (!ended) {
+      child.kill('SIGKILL');
+      throw new Error('The built-in model took too long to start.');
+    }
+    if (tail) this.log(tail.trim().split('\n').slice(-4).map((l) => `      ${l}`).join('\n'));
+    // SIGILL, or its Windows code: the processor lacks an instruction the engine was built with.
+    if (ended === 'SIGILL' || ended === 'code 3221225501') {
+      throw new Error("This computer's processor is too old for the built-in model (it needs AVX2).");
+    }
+    throw new Error(`The built-in model couldn't start (${ended}).`);
   }
-  stop();
-  log('  The model server did not start.');
-  if (tail) log(tail.split('\n').slice(-6).map((l) => '            ' + l).join('\n'));
-  return null;
+
+  stop() {
+    this.stopped = true;
+    this.kill();
+  }
 }

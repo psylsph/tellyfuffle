@@ -5,7 +5,8 @@ ENV NODE_ENV=production \
     PORT=6100 \
     DATA_DIR=/data \
     NO_OPEN=1 \
-    AI_BASE_URL=http://localhost:8080
+    AI_BASE_URL=http://localhost:8080 \
+    MODEL_DIR=/data/models
 
 WORKDIR /app
 
@@ -17,6 +18,8 @@ COPY server.js healthcheck.js ./
 COPY hub ./hub
 COPY games ./games
 COPY public ./public
+# For fetching the built-in model onto the /data volume: see README.
+COPY scripts ./scripts
 
 # Settings, used questions and snapshots live on the /data volume, owned by the non-root user.
 RUN mkdir -p /data && chown node:node /data

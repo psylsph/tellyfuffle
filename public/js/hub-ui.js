@@ -130,6 +130,7 @@ export function aiLobbyButtons(state, api) {
     }, '🤖 Add 2 AI Teams'));
     if (offer.disabled) items.push(h('p', { class: 'ai-warning' }, offer.disabled));
     else items.push(h('p', { class: 'small' }, 'Playing on your own? Two AI teams can join you.'));
+    if (offer.note) items.push(h('p', { class: 'small' }, offer.note));
   }
   if (state.teams.some((t) => t.bot)) {
     items.push(h('button', {
@@ -170,6 +171,7 @@ export function aiSettingsPanel(api, onClose) {
   const phiInfo = h('div', { class: 'ai-phi4' });
   const warning = h('p', { class: 'ai-warning', role: 'alert' });
   const inUse = h('div', { class: 'ai-in-use' });
+  const builtinInfo = h('p', { class: 'small', role: 'status' });
   const testResult = h('p', { class: 'ai-test-result', role: 'status' });
   const testBtn = h('button', { type: 'button', class: 'btn', onclick: busy(() => api.action('aiTest')) }, 'Test');
   const footnote = h('p', { class: 'small' });
@@ -186,16 +188,19 @@ export function aiSettingsPanel(api, onClose) {
     phiInfo,
     warning,
     inUse,
+    builtinInfo,
     h('div', { class: 'row test-row' }, testBtn, testResult),
     footnote);
 
   function fillOptions(ai) {
-    const missing = ai.model && !ai.models.includes(ai.model) ? ai.model : null;
-    const key = JSON.stringify([ai.models, ai.model]);
+    const own = ai.builtin?.installed ? ai.builtin : null;
+    const missing = ai.model && ai.model !== ai.builtin?.id && !ai.models.includes(ai.model) ? ai.model : null;
+    const key = JSON.stringify([ai.models, ai.model, own?.name]);
     if (key === optionsKey || document.activeElement === select) return;
     optionsKey = key;
-    const opts = [h('option', { value: '', disabled: true }, ai.models.length ? 'Pick a model…' : 'No models found')];
+    const opts = [h('option', { value: '', disabled: true }, ai.models.length || own ? 'Pick a model…' : 'No models found')];
     if (missing) opts.push(h('option', { value: missing, disabled: true }, `${missing} (gone)`));
+    if (own) opts.push(h('option', { value: own.id }, `Built-in (${own.name})`));
     for (const id of ai.models) opts.push(h('option', { value: id }, id));
     select.replaceChildren(...opts);
     select.value = ai.model ?? '';
@@ -208,12 +213,13 @@ export function aiSettingsPanel(api, onClose) {
       if (!ai) return;
       if (ai.status === 'ok') status.textContent = `● Connected: ${ai.kind} at ${ai.baseUrl}`;
       else if (ai.status === 'checking') status.textContent = `… Checking ${ai.baseUrl}`;
+      else if (ai.status === 'error' && ai.fallback) status.textContent = `No model server, so the built-in model is ready to play. (${ai.error})`;
       else if (ai.status === 'error') status.textContent = `⚠ Not connected. ${ai.error}`;
       else status.textContent = `Model server: ${ai.baseUrl}`;
-      status.className = ['ai-status', ai.status].join(' ');
+      status.className = ['ai-status', ai.status === 'error' && ai.fallback ? 'fallback' : ai.status].join(' ');
 
       fillOptions(ai);
-      select.disabled = ai.alwaysPhi4 || !ai.models.length;
+      select.disabled = ai.alwaysPhi4 || !(ai.models.length || ai.builtin?.installed);
       refresh.disabled = ai.status === 'checking';
       phiSwitch.checked = !!ai.alwaysPhi4;
 
@@ -241,7 +247,7 @@ export function aiSettingsPanel(api, onClose) {
 
       warning.textContent = ai.warning ?? '';
       inUse.replaceChildren(ai.inUse
-        ? h('p', null, 'In use: ', h('strong', null, ai.inUse))
+        ? h('p', null, 'In use: ', h('strong', null, ai.inUse), ai.fallback && ai.status !== 'error' ? `. ${ai.fallback}` : '')
         : h('p', { class: 'ai-warning' }, 'No model in use. ', ai.reason ?? ''));
 
       const t = ai.test;
@@ -251,6 +257,12 @@ export function aiSettingsPanel(api, onClose) {
       else if (t.state === 'ok') testResult.textContent = `✓ Replied in ${(t.ms / 1000).toFixed(1)} s${t.reply ? `: “${t.reply}”` : ''}`;
       else testResult.textContent = `✗ ${t.error}`;
       testResult.className = ['ai-test-result', t?.state].filter(Boolean).join(' ');
+
+      const b = ai.builtin;
+      builtinInfo.textContent = !b ? ''
+        : !b.installed ? 'To have a built-in model as a backup, run "npm run get-model" on this computer.'
+          : b.state === 'starting' ? 'The built-in model is starting…'
+            : b.state === 'error' ? `⚠ ${b.error}` : '';
 
       footnote.textContent = `The model server is set on the server with AI_BASE_URL. API key: ${ai.keySet ? 'set' : 'not set'}.`;
     },

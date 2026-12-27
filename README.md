@@ -48,16 +48,28 @@ They only ever see the question, or the letter and categories: never anyone else
 
 The button is greyed out, with the reason, until a model is ready: see AI settings below.
 
-**No model server yet?** With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed, `npm run get-model` downloads Phi-4 Mini (2.5 GB, once) and `npm run phi4` runs it on the CPU at `http://127.0.0.1:8089`. Then start the game with `AI_BASE_URL=http://127.0.0.1:8089 npm start` and switch on **Always Use Phi4**.
+### The built-in model
+
+```sh
+npm run get-model                # once, while online: 2.6 GB
+```
+
+That's all it needs: no model server and no settings. It fetches Gemma 4 E2B and the program that runs it on the processor, into `models/`. After that it works offline.
+
+- It's the backup. If you have a model server, that's used first; the built-in model takes over if the server is missing, has no usable model or stops working mid-game. The captain's phone says when, and why. To use it all the time, pick **Built-in** in AI Settings.
+- It starts when the captain adds AI teams, not before, and takes a few seconds. It needs about 3 GB of free memory.
+- It needs a 64-bit Intel or AMD processor with AVX2, which most have had since about 2015, on Linux or Windows. On anything else, build [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) or [llama.cpp](https://github.com/ggml-org/llama.cpp) and set `LLAMA_SERVER` to its `llama-server`.
+
+The model is Google's Gemma 4 (Apache 2.0), in Unsloth's smaller version. The program is ik_llama.cpp (MIT). Neither is part of this repository.
 
 ### AI settings
 
-AI teams use a model server you already run: **llama.cpp** (`llama-server`, or llama-swap in front of it) or **Open WebUI**. Point the app at it with `AI_BASE_URL` (default `http://localhost:8080`), plus `AI_API_KEY` if it needs a key (Open WebUI usually does: make one under Settings → Account). The app works out which kind of server it is and remembers.
+To use your own model server instead of the built-in model, it can be **llama.cpp** (`llama-server`, or llama-swap in front of it) or **Open WebUI**. Point the app at it with `AI_BASE_URL` (default `http://localhost:8080`), plus `AI_API_KEY` if it needs a key (Open WebUI usually does: make one under Settings → Account). The app works out which kind of server it is and remembers.
 
 On the captain's phone, in the lobby, tap **⚙ AI Settings**:
 
-- **Model**: pick from the server's models. **↻ Refresh** reloads the list.
-- **Always Use Phi4**: use a Phi-4 model whatever the drop-down says (your drop-down choice comes back when you switch it off). Phi4 means `PHI4_MODEL` if set, otherwise any model whose ID contains phi4, phi-4, phi_4 or "phi 4". If there are several, you're asked which. If there are none, it says so and uses nothing else.
+- **Model**: pick from the server's models, or **Built-in**. **↻ Refresh** reloads the list.
+- **Always Use Phi4**: use a Phi-4 model whatever the drop-down says (your drop-down choice comes back when you switch it off). Phi4 means `PHI4_MODEL` if set, otherwise any model whose ID contains phi4, phi-4, phi_4 or "phi 4". If there are several, you're asked which. If there are none, it says so, and only the built-in model is used instead.
 - **Test** sends a tiny request and shows how long the reply took, or what went wrong.
 
 Choices are saved straight away in `data/settings.json` (`/data` in Docker) and kept across restarts. The model calls all come from the server: the API key never reaches a phone or the TV, and isn't logged.
@@ -72,6 +84,9 @@ Choices are saved straight away in `data/settings.json` (`/data` in Docker) and 
 | `MIN_TEAMS=1` | Allow fewer than 3 teams, for testing on your own. |
 | `DATA_DIR=./data` | Where settings, used questions and saved games are kept. |
 | `AI_BASE_URL`, `AI_API_KEY`, `PHI4_MODEL` | The model server for AI teams: see AI settings above. |
+| `MODEL_DIR=./models` | Where the built-in model is kept. |
+| `LLM_MODEL`, `LLAMA_SERVER` | Use a different model file (`.gguf`) or `llama-server` program for the built-in model. |
+| `LLM_THREADS=4` | Processor threads for the built-in model, if the number picked automatically is wrong. |
 
 ## Run it in Docker
 
@@ -94,6 +109,8 @@ Settings go in the environment, or in a `.env` file next to `compose.yaml`:
 | `AI_BASE_URL` | `http://localhost:8080` | The model server for AI teams (llama.cpp or Open WebUI). |
 | `AI_API_KEY` | none | API key for the model server, if it needs one (Open WebUI usually does). Never shown in the browser or the logs. |
 | `PHI4_MODEL` | none | Exact model ID to use for "Always Use Phi4", if the automatic match isn't right. |
+
+**The built-in model in Docker:** fetch it once onto the `party-data` volume with `docker compose run --rm tellyfuffle node scripts/get-model.js`. It's found there from then on.
 
 **Without host networking** (macOS, Windows, or if you'd rather keep the container on a bridge network), publish the port, point the app at the host through `host.docker.internal`, and tell it the laptop's Wi-Fi address for the QR code, because inside a bridge network it can't see it:
 
@@ -245,8 +262,8 @@ games/shared/text.js       answer normalising shared by both games
 public/js/hub-ui.js        lobby pieces shared by games (game picker, rename)
 hub/ai.js                  model server connection: probing, model choice, settings.json, queue
 hub/ai-player.js           plays for an AI team: timing, cancelling, retries; games supply bots.turn
-hub/llm.js                 starts llama-server with Phi-4 Mini (npm run phi4)
-scripts/get-model.js       downloads Phi-4 Mini
+hub/llm.js                 the built-in model: finds, starts and stops it
+scripts/get-model.js       downloads the built-in model and the program that runs it
 public/                    index.html (TV), join.html (phone), js, css, fonts
 test/
 data/                      settings.json, snapshot.json and used.json (created at runtime)

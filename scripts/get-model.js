@@ -1,37 +1,61 @@
-// Download the Phi-4 Mini model (about 2.5 GB) used by AI teams. Run once, while online.
+// npm run get-model: fetch the built-in model for AI teams (2.6 GB) and the program that runs
+// it. Run once, while online. Running it again fetches only what's missing.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { DEFAULT_MODEL_FILE, MODEL_URL, findModel } from '../hub/llm.js';
+import { ENGINE, ENGINE_FILE, MODEL, findEngine, findModel, modelDir } from '../hub/llm.js';
+import { download } from './download.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const existing = findModel(root);
-if (existing) {
-  console.log(`Model already here: ${existing}`);
-  process.exit(0);
+const dir = modelDir(root);
+
+async function get(label, o) {
+  console.log(`Downloading ${label} to ${dir}`);
+  let shown = -1;
+  try {
+    await download({
+      ...o,
+      onProgress(got, total) {
+        const pct = total ? Math.floor((got / total) * 100) : 0;
+        if (pct === shown) return;
+        shown = pct;
+        process.stdout.write(`\r  ${pct}%  ${(got / 1e9).toFixed(2)} GB`);
+      },
+    });
+    console.log('\n  Done.');
+    return true;
+  } catch (e) {
+    console.error(`\n  Download failed: ${e.message}. Run "npm run get-model" to try again.`);
+    return false;
+  }
 }
-const dir = path.join(root, 'models');
-fs.mkdirSync(dir, { recursive: true });
-const dest = path.join(dir, DEFAULT_MODEL_FILE);
-const part = dest + '.part';
-console.log(`Downloading ${DEFAULT_MODEL_FILE} (about 2.5 GB) to ${dir}`);
-const res = await fetch(MODEL_URL);
-if (!res.ok) {
-  console.error(`Download failed: ${res.status} ${res.statusText}`);
-  process.exit(1);
+
+let ok = true;
+
+const platform = `${process.platform}-${process.arch}`;
+const build = ENGINE.builds[platform];
+const engine = findEngine(root);
+if (engine) {
+  console.log(`Model program already here: ${engine}`);
+} else if (build?.sha256) {
+  const dest = path.join(dir, ENGINE_FILE);
+  ok = await get('the program that runs the model', {
+    url: `${ENGINE.url}${ENGINE.tag}/${build.asset}`, dest, sha256: build.sha256,
+  });
+  if (ok) fs.chmodSync(dest, 0o755);
+} else {
+  ok = false;
+  console.error(`There's no ready-made model program for this computer (${platform}).`);
+  console.error('Build ik_llama.cpp (https://github.com/ikawrakow/ik_llama.cpp), then set LLAMA_SERVER to its llama-server.');
 }
-const total = Number(res.headers.get('content-length')) || 0;
-let got = 0;
-let shown = -1;
-const body = Readable.fromWeb(res.body);
-body.on('data', (c) => {
-  got += c.length;
-  const pct = total ? Math.floor((got / total) * 100) : 0;
-  if (pct !== shown) { shown = pct; process.stdout.write(`\r  ${pct}%  ${(got / 1e9).toFixed(2)} GB`); }
-});
-await pipeline(body, fs.createWriteStream(part));
-fs.renameSync(part, dest);
-console.log(`\nDone: ${dest}`);
+
+const model = findModel(root);
+if (model) console.log(`Model already here: ${model}`);
+else if (process.env.LLM_MODEL?.trim()) {
+  ok = false;
+  console.error(`LLM_MODEL is set, but there's no file at ${process.env.LLM_MODEL}.`);
+} else ok = await get(`${MODEL.name} (2.6 GB)`, { ...MODEL, dest: path.join(dir, MODEL.file) }) && ok;
+
+if (ok) console.log('\nThe built-in model is ready. Start the game with: npm start');
+process.exitCode = ok ? 0 : 1;

@@ -1,0 +1,83 @@
+# Builds the program that runs the built-in model: ik_llama.cpp's llama-server, for any processor
+# with AVX2, as one file that needs nothing else installed. Run it by hand. It makes a draft
+# release: check it, publish it, then copy the checksums from its notes into ENGINE in hub/llm.js.
+name: Build Model Engine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Keep in step with ENGINE.tag in hub/llm.js.
+  IK_COMMIT: 5f857f39f1c5cedcbc6c9d7c1939386cd20e6796
+  TAG: engine-5f857f3
+  CMAKE_FLAGS: >-
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF
+    -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON
+    -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, asset: llama-server-linux-x64 }
+          - { os: windows-2022, asset: llama-server-win32-x64.exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ikawrakow/ik_llama.cpp
+          ref: ${{ env.IK_COMMIT }}
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        # Fully static, so it also runs in the Alpine-based Docker image. GGML_STATIC doesn't do
+        # that by itself, and CMake would otherwise pick the shared OpenMP library.
+        run: |
+          cmake -B build $CMAKE_FLAGS -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DOpenMP_gomp_LIBRARY="$(gcc -print-file-name=libgomp.a)"
+          cmake --build build --target llama-server -j "$(nproc)"
+          cp build/bin/llama-server "${{ matrix.asset }}"
+          strip "${{ matrix.asset }}"
+          docker run --rm -v "$PWD/${{ matrix.asset }}:/engine:ro" alpine /engine --version
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        # clang-cl, as ik_llama.cpp advises. No OpenMP and a static C runtime: one .exe, no DLLs.
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL $CMAKE_FLAGS \
+            -DGGML_OPENMP=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build build --config Release --target llama-server -j 4
+          cp build/bin/Release/llama-server.exe "${{ matrix.asset }}"
+      - name: Check it runs
+        run: ./${{ matrix.asset }} --version
+      - run: cp LICENSE LICENSE-ik_llama.cpp.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            ${{ matrix.asset }}
+            LICENSE-ik_llama.cpp.txt
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          merge-multiple: true
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The program that runs Tellyfuffle's built-in model: llama-server from"
+            echo "[ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) at $IK_COMMIT (MIT licence)."
+            echo; echo '```'; sha256sum llama-server-*; echo '```'
+          } > notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --latest=false \
+            --title "Model engine ${TAG#engine-}" --notes-file notes.md llama-server-* LICENSE-ik_llama.cpp.txt

@@ -2,6 +2,9 @@
 // Supports llama.cpp (and llama-swap) and Open WebUI, remembers which one works, resolves which
 // model to use, keeps the captain's choice in DATA_DIR/settings.json, and runs requests one at a
 // time. The API key is only ever sent to the model server: never to a client, never to a log.
+//
+// If that server can't be used, for whatever reason, the built-in model (hub/llm.js) takes over
+// when it is installed, and the captain's screen says so and why.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +13,9 @@ export const KINDS = {
   llamacpp: { label: 'llama.cpp', models: '/v1/models', chat: '/v1/chat/completions' },
   openwebui: { label: 'Open WebUI', models: '/api/models', chat: '/api/chat/completions' },
 };
+
+/** Stands for the built-in model wherever a model ID is expected. */
+export const BUILTIN_ID = 'tellyfuffle:built-in';
 
 export const PHI4_PATTERN = /phi[-_ ]?4/i;
 
@@ -69,6 +75,7 @@ export class AiService {
    * @param {string} [o.phi4Model] PHI4_MODEL
    * @param {string|null} [o.dataDir] where settings.json lives (null: kept in memory)
    * @param {(msg: string) => void} [o.log]
+   * @param {import('./llm.js').BuiltinModel|null} [o.builtin] the built-in model
    * @param {number} [o.probeTimeoutMs]
    * @param {number} [o.testTimeoutMs]
    */
@@ -81,6 +88,9 @@ export class AiService {
     this.probeTimeoutMs = o.probeTimeoutMs ?? 5000;
     this.testTimeoutMs = o.testTimeoutMs ?? 60_000;
     this.listeners = new Set();
+    this.builtin = o.builtin ?? null;
+    if (this.builtin) this.builtin.onChange = () => this.changed();
+    this.ownFailure = null; // why the model server was given up on, until the next refresh
 
     const saved = readSettings(this.dataDir).ai ?? {};
     this.settings = {
@@ -175,6 +185,8 @@ export class AiService {
   /** Probe both kinds of server (the remembered one first) and load the model list. */
   refresh() {
     if (this.refreshing) return this.refreshing;
+    this.ownFailure = null;
+    this.builtin?.retry();
     this.status = 'checking';
     this.changed();
     this.refreshing = (async () => {
@@ -232,10 +244,11 @@ export class AiService {
     return { fromEnv: null, matches, needsChoice: true, model: null, error: 'There are several Phi-4 models: pick one.' };
   }
 
-  /** The model actually in use, or null with the reason. Never silently swaps models. */
-  inUse() {
+  /** The model server's model to use, or null with the reason. Never swaps one for another. */
+  ownModel() {
     if (this.status === 'error') return { model: null, reason: this.error };
     if (this.status !== 'ok') return { model: null, reason: 'Checking the model server…' };
+    if (this.ownFailure) return { model: null, reason: this.ownFailure };
     if (this.settings.alwaysPhi4) {
       const p = this.phi4();
       return p.model ? { model: p.model, reason: null } : { model: null, reason: p.error };
@@ -246,16 +259,32 @@ export class AiService {
     return { model: m, reason: null };
   }
 
+  /**
+   * The model actually in use, or null with the reason. The built-in model is used if the
+   * captain picked it, or if the model server can't be used: `fallback` then says why.
+   */
+  inUse() {
+    const ready = !!this.builtin?.installed();
+    if (this.settings.model === BUILTIN_ID && !this.settings.alwaysPhi4) {
+      return ready ? { model: BUILTIN_ID, reason: null }
+        : { model: null, reason: "The built-in model isn't installed: run \"npm run get-model\" on this computer." };
+    }
+    const own = this.ownModel();
+    if (own.model || !ready || this.status === 'unknown' || this.status === 'checking') return own;
+    return { model: BUILTIN_ID, reason: null, fallback: own.reason };
+  }
+
   missingWarning() {
     const m = this.settings.model;
-    if (!m || this.status !== 'ok' || this.models.includes(m)) return null;
+    if (!m || m === BUILTIN_ID || this.status !== 'ok' || this.models.includes(m)) return null;
     return `The saved model "${m}" isn't on the model server any more. Pick another.`;
   }
 
   /** Can AI teams play right now? */
   available() {
-    const { model, reason } = this.inUse();
-    return model ? { ok: true, model } : { ok: false, reason };
+    const { model, reason, fallback } = this.inUse();
+    if (!model) return { ok: false, reason };
+    return fallback ? { ok: true, model, note: `They'll use the built-in model, ${this.builtin.name}.` } : { ok: true, model };
   }
 
   /** What the captain's AI settings screen shows. Never contains the API key. */
@@ -272,7 +301,12 @@ export class AiService {
       model: this.settings.model,
       alwaysPhi4: this.settings.alwaysPhi4,
       phi4: { fromEnv: p.fromEnv, matches: p.matches, needsChoice: p.needsChoice, model: p.model, error: p.error, choice: this.settings.phi4Choice },
-      inUse: use.model,
+      inUse: use.model === BUILTIN_ID ? `Built-in (${this.builtin.name})` : use.model,
+      fallback: use.fallback ?? null,
+      builtin: this.builtin && {
+        id: BUILTIN_ID, name: this.builtin.name, installed: this.builtin.installed(),
+        state: this.builtin.state, error: this.builtin.error,
+      },
       reason: use.reason,
       warning: this.missingWarning(),
       test: this.testResult,
@@ -282,8 +316,11 @@ export class AiService {
   // ---- captain's changes ------------------------------------------------------
 
   setModel(id) {
-    if (typeof id !== 'string' || !this.models.includes(id)) return { error: "That model isn't on the model server." };
+    if (id === BUILTIN_ID) {
+      if (!this.builtin?.installed()) return { error: "The built-in model isn't installed." };
+    } else if (typeof id !== 'string' || !this.models.includes(id)) return { error: "That model isn't on the model server." };
     this.settings.model = id;
+    this.ownFailure = null;
     this.testResult = null;
     this.save();
     this.changed();
@@ -292,6 +329,7 @@ export class AiService {
 
   setAlwaysPhi4(on) {
     this.settings.alwaysPhi4 = !!on;
+    this.ownFailure = null;
     this.testResult = null;
     this.save();
     this.changed();
@@ -310,7 +348,8 @@ export class AiService {
   /** The Test button: a tiny request to the model in use, timed. */
   async test() {
     if (this.testResult?.state === 'running') return;
-    if (this.status !== 'ok') await this.refresh();
+    this.builtin?.retry();
+    if (this.status !== 'ok' && this.settings.model !== BUILTIN_ID) await this.refresh();
     const { model, reason } = this.inUse();
     if (!model) {
       this.testResult = { state: 'error', error: reason };
@@ -375,22 +414,29 @@ export class AiService {
   }
 
   async chatNow(messages, { model, maxTokens = 32, temperature = 0.7, seed, signal, timeoutMs = 30_000 } = {}) {
-    if (!this.kind) await this.refresh();
-    if (!this.kind) throw new AiError(this.error ?? 'No model server.');
+    if (!this.kind && (model ?? this.inUse().model) !== BUILTIN_ID) await this.refresh();
     model ??= this.inUse().model;
     if (!model) throw new AiError(this.inUse().reason ?? 'No model in use.');
+    const builtin = model === BUILTIN_ID;
+    if (!builtin && !this.kind) throw new AiError(this.error ?? 'No model server.');
+    const kind = builtin ? 'llamacpp' : this.kind;
+    let base = this.baseUrl;
+    if (builtin) {
+      try { base = await this.builtin.start(); } catch (e) { throw new AiError(e.message); }
+      if (signal?.aborted || this.closed) throw abortError();
+    }
     const body = { model, messages, max_tokens: maxTokens, temperature, stream: false };
     if (Number.isFinite(seed)) body.seed = seed;
     // Reasoning models would spend our small token budget thinking: ask llama.cpp to skip it.
-    if (this.kind === 'llamacpp') body.chat_template_kwargs = { enable_thinking: false };
+    if (kind === 'llamacpp') body.chat_template_kwargs = { enable_thinking: false };
     const ctrl = new AbortController();
     this.controllers.add(ctrl);
     const signals = [ctrl.signal, AbortSignal.timeout(timeoutMs)];
     if (signal) signals.push(signal);
     let r;
     try {
-      r = await fetch(this.baseUrl + KINDS[this.kind].chat, {
-        method: 'POST', headers: this.headers(true), body: JSON.stringify(body), signal: AbortSignal.any(signals),
+      r = await fetch(base + KINDS[kind].chat, {
+        method: 'POST', headers: builtin ? { 'Content-Type': 'application/json' } : this.headers(true), body: JSON.stringify(body), signal: AbortSignal.any(signals),
       });
       if (!r.ok) {
         await r.body?.cancel().catch(() => {});
@@ -407,7 +453,15 @@ export class AiService {
       return stripThinking(content);
     } catch (e) {
       if (signal?.aborted || ctrl.signal.aborted) throw abortError();
-      throw this.explain(e, { model });
+      if (builtin) throw e instanceof AiError ? e : new AiError("The built-in model didn't answer.");
+      const err = this.explain(e, { model });
+      // Don't let a broken model server spoil the evening: the next request uses the built-in one.
+      if (this.builtin?.installed()) {
+        this.ownFailure = err.message;
+        this.log(`  AI: ${err.message} Switching to the built-in model.`);
+        this.changed();
+      }
+      throw err;
     } finally {
       this.controllers.delete(ctrl);
     }
@@ -418,6 +472,7 @@ export class AiService {
     this.closed = true;
     for (const item of this.waiting.splice(0)) item.reject(abortError());
     for (const c of this.controllers) c.abort();
+    this.builtin?.stop();
     this.listeners.clear();
   }
 }

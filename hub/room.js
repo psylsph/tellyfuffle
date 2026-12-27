@@ -253,7 +253,7 @@ export class Room {
     if (!this.game.isLobby() || this.bots.length || this.humansConnected() !== 1) return null;
     if (this.teams.size + AI_TEAM_COUNT > this.maxTeams) return null;
     const a = this.ai ? this.ai.available() : { ok: false, reason: 'AI is not set up on this server.' };
-    return { disabled: a.ok ? null : a.reason };
+    return { disabled: a.ok ? null : a.reason, ...(a.note && { note: a.note }) };
   }
 
   /** Seat the AI teams. Each joins like a phone and is fed the state a phone gets. */
