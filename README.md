@@ -57,7 +57,7 @@ npm run get-model                # once, while online: 2.6 GB
 That's all it needs: no model server and no settings. It fetches Gemma 4 E2B and the program that runs it on the processor, into `models/`. After that it works offline.
 
 - It's the backup. If you have a model server, that's used first; the built-in model takes over if the server is missing, has no usable model or stops working mid-game. The captain's phone says when, and why. To use it all the time, pick **Built-in** in AI Settings.
-- It starts when the captain adds AI teams, not before, and takes a few seconds. It needs about 3 GB of free memory.
+- It starts when the captain adds AI teams, not before, and takes a few seconds. It needs about 3 GB of free memory, and gives it back after 10 minutes without a question. The next question loads it again.
 - It needs a 64-bit Intel or AMD processor with AVX2, which most have had since about 2015, on Linux or Windows. On anything else, build [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) or [llama.cpp](https://github.com/ggml-org/llama.cpp) and set `LLAMA_SERVER` to its `llama-server`.
 
 The model is Google's Gemma 4 (Apache 2.0), in Unsloth's smaller version. The program is ik_llama.cpp (MIT). Neither is part of this repository.

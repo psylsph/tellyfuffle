@@ -252,8 +252,8 @@ The app is the hat and the scorekeeper for **real presents** with numbered stick
 **Built-in model** (`hub/llm.js`)
 - Gemma 4 E2B (QAT, 2.6 GB, Apache 2.0) run by ik_llama.cpp's `llama-server` (MIT), CPU only. The baseline is a 4-core PC with AVX2 and no graphics card. Before changing the model or engine, compare answers and speed on one, with the games' own prompts. Phi-4 Mini was slower, gave more unusable answers and doesn't load in ik_llama.cpp.
 - It's used when the captain picks it, or when the model server is missing, has no usable model or fails a request. After a failure the server isn't tried again until a refresh.
-- It starts on the first request, never at start-up, on a free port on 127.0.0.1 (ik_llama.cpp can't reuse a fixed port for about a minute). It never gets `AI_API_KEY`. It stops with the game.
-- ik_llama.cpp has no ready-made downloads, so `.github/workflows/engine.yml` builds ours, pinned to a commit, as a draft release. `npm run get-model` downloads it and the model, both checked against SHA-256 values in `hub/llm.js`. Never commit either file.
+- It starts on the first request, never at start-up, on a free port on 127.0.0.1 (ik_llama.cpp can't reuse a fixed port for about a minute). It never gets `AI_API_KEY`. It is unloaded 10 minutes after its last request, loads again for the next one, and stops with the game.
+- ik_llama.cpp has no ready-made downloads, so `.github/workflows/engine.yml` builds ours, pinned to a commit, as a draft release. It runs the real model on both systems first (`scripts/check-engine.js`). `npm run get-model` downloads it and the model, both checked against SHA-256 values in `hub/llm.js`. Never commit either file.
 - Tests use `test/fake-engine.js`: they must never need the real model. `startServer` only gets a built-in model from the command line.
 
 **Playing** (`hub/ai-player.js`)

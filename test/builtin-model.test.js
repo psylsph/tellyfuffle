@@ -133,6 +133,27 @@ test('an engine that dies is started again for the next request', async (t) => {
   assert.equal(await ai.chat(ASK), 'auth:none');
 });
 
+test('it is unloaded after a quiet spell, each request puts that off, and the next one loads it again', async (t) => {
+  const { ai, b } = await setup(t, { builtin: { idleMs: 400 } });
+  await ai.chat(ASK);
+  const { child } = b;
+  for (let i = 0; i < 4; i++) { // busy for longer than the limit
+    await new Promise((r) => setTimeout(r, 150));
+    await ai.chat(ASK);
+  }
+  assert.equal(b.child, child, 'still the same one while in use');
+  await wait(() => b.state === 'off');
+  await wait(() => child.exitCode != null || child.signalCode != null);
+  assert.equal(b.error, null, 'not reported as a fault');
+  assert.equal(ai.available().ok, true, 'AI teams are still on offer');
+  assert.equal(await ai.chat(ASK), 'auth:none');
+  assert.notEqual(b.child, child);
+});
+
+test('the built-in model unloads after 10 minutes unless told otherwise', () => {
+  assert.equal(new BuiltinModel().idleMs, 600_000);
+});
+
 test('the lobby offers AI teams with the built-in model, and only the captain sees AI settings', async (t) => {
   const { ai } = await setup(t);
   const { room } = makeRoom({ ai });

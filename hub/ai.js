@@ -464,6 +464,7 @@ export class AiService {
       throw err;
     } finally {
       this.controllers.delete(ctrl);
+      if (builtin) this.builtin.touch();
     }
   }
 

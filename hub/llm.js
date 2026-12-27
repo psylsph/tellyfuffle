@@ -1,6 +1,7 @@
 // The built-in model for AI teams: Gemma 4 E2B, run on this computer's CPU by ik_llama.cpp.
 // `npm run get-model` fetches both into the model folder. Nothing starts until an AI team needs
-// it, because it uses about 3 GB of memory. hub/ai.js decides when it is used.
+// it, because it uses about 3 GB of memory, and it is unloaded after 10 quiet minutes. hub/ai.js
+// decides when it is used.
 
 import fs from 'node:fs';
 import net from 'node:net';
@@ -96,6 +97,7 @@ async function healthy(url) {
 }
 
 const MAX_FAILURES = 2;
+const IDLE_MS = 10 * 60_000;
 
 export class BuiltinModel {
   /**
@@ -106,6 +108,7 @@ export class BuiltinModel {
    * @param {() => string|null} [o.engine] finds the llama-server program
    * @param {string[]} [o.engineArgs] put before our own arguments (tests)
    * @param {number} [o.startTimeoutMs]
+   * @param {number} [o.idleMs] how long after the last request to unload it
    */
   constructor(o = {}) {
     this.name = process.env.LLM_MODEL?.trim() ? path.basename(process.env.LLM_MODEL.trim(), '.gguf') : MODEL.name;
@@ -114,6 +117,8 @@ export class BuiltinModel {
     this.findEngine = o.engine ?? (() => findEngine(o.root));
     this.engineArgs = o.engineArgs ?? [];
     this.startTimeoutMs = o.startTimeoutMs ?? 90_000;
+    this.idleMs = o.idleMs ?? IDLE_MS;
+    this.idleTimer = null;
     this.state = 'off'; // off | starting | ready | error
     this.error = null;
     this.url = null;
@@ -139,10 +144,32 @@ export class BuiltinModel {
   /** Try again after repeated failures (the captain tapped Refresh or Test). */
   retry() { this.failures = 0; }
 
+  /** It was just used: put off unloading it. Called before and after every request. */
+  touch() {
+    clearTimeout(this.idleTimer);
+    if (this.state !== 'ready') return;
+    this.idleTimer = setTimeout(() => this.unload(), this.idleMs);
+    this.idleTimer.unref();
+  }
+
+  /** Free its memory. The next request starts it again. */
+  unload() {
+    const { child } = this;
+    if (this.state !== 'ready' || !child) return;
+    this.child = null;
+    this.url = null;
+    child.kill('SIGKILL'); // it has nothing to save
+    this.log('  AI: the built-in model was quiet for a while, so it has been unloaded.');
+    this.setState('off');
+  }
+
   /** Start it if it isn't running. Resolves to its address; rejects with a plain-English error. */
   start() {
     if (this.stopped) return Promise.reject(new Error('The game is shutting down.'));
-    if (this.state === 'ready') return Promise.resolve(this.url);
+    if (this.state === 'ready') {
+      this.touch();
+      return Promise.resolve(this.url);
+    }
     if (this.starting) return this.starting;
     if (this.failures >= MAX_FAILURES) return Promise.reject(new Error(this.error));
     this.starting = this.launch().catch((e) => {
@@ -197,6 +224,7 @@ export class BuiltinModel {
         this.failures = 0;
         this.log('  AI: the built-in model is ready.');
         this.setState('ready');
+        this.touch();
         return url;
       }
       await new Promise((r) => setTimeout(r, 200));
@@ -216,6 +244,7 @@ export class BuiltinModel {
 
   stop() {
     this.stopped = true;
+    clearTimeout(this.idleTimer);
     this.kill();
   }
 }
