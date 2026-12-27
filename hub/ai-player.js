@@ -7,13 +7,24 @@
 // blank shortly before the timer ends, or after 60 seconds (or the turn's own limitMs) with no timer. A reply for an earlier
 // question is never used.
 
-/** The AI teams' personas. Names are fun; an "AI" label is added on every screen. */
+/**
+ * The AI teams' personas. Names are fun; an "AI" label is added on every screen. The model has a
+ * favourite answer to most questions, whoever asks, so it is asked for several and `picks` says
+ * how likely this persona is to choose the first, second and so on.
+ */
 export const AI_PERSONAS = [
-  { name: 'Robo Rudolph', temperature: 0.4, flavour: 'You go for the most obvious, popular answer.' },
-  { name: 'Tin Elf', temperature: 1.0, flavour: 'You are a little cheeky, but you still want to match most people.' },
-  { name: 'Clockwork Carol', temperature: 0.7, flavour: 'You think like a typical grandparent.' },
-  { name: 'Bauble Bot', temperature: 0.8, flavour: 'You think like a typical ten-year-old.' },
+  { name: 'Robo Rudolph', temperature: 0.4, picks: [5, 3, 1, 1], flavour: 'You go for the most obvious, popular answer.' },
+  { name: 'Tin Elf', temperature: 1.0, picks: [2, 3, 3, 2], flavour: 'You are a little cheeky, but you still want to match most people.' },
+  { name: 'Clockwork Carol', temperature: 0.7, picks: [4, 3, 2, 1], flavour: 'You think like a typical grandparent.' },
+  { name: 'Bauble Bot', temperature: 0.8, picks: [2, 3, 3, 2], flavour: 'You think like a typical ten-year-old.' },
 ];
+
+/** Choose from a list, best first, by the persona's `picks` (evenly if it has none). */
+export function pickFor(persona, list, random) {
+  const weights = list.map((_, i) => (persona?.picks ? persona.picks[i] ?? 0 : 1));
+  let at = random() * weights.reduce((a, b) => a + b, 0);
+  return list.find((_, i) => (at -= weights[i]) < 0) ?? list[0];
+}
 
 /**
  * @param {object} o
@@ -71,7 +82,7 @@ export function createAiPlayer({
           seed: nextSeed++, signal: task.ctrl.signal, timeoutMs,
         });
         if (current !== task) return undefined; // a late reply: the question has moved on
-        const value = turn.parse(text);
+        const value = turn.parse(text, random);
         if (value != null) return value;
       } catch (e) {
         if (current !== task || e?.aborted) return undefined;

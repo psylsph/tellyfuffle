@@ -186,8 +186,8 @@ test('finding the files: LLM_MODEL and LLAMA_SERVER win, and never fall back if 
   assert.equal(findEngine('/nowhere'), null);
 });
 
-test('threads: all of a 4-thread computer, half of a bigger one, 8 at most', () => {
-  assert.deepEqual([2, 4, 6, 8, 12, 32].map(threadCount), [2, 4, 4, 4, 6, 8]);
+test('threads: always leaves some free, and uses 8 at most', () => {
+  assert.deepEqual([1, 2, 4, 6, 8, 12, 32].map(threadCount), [1, 1, 3, 3, 4, 6, 8]);
 });
 
 test('downloads are checked before they are kept', async (t) => {

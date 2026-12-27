@@ -1,7 +1,7 @@
 // Odd Sprout Out: rules and phases. No I/O: questions come from an injected deck,
 // time and randomness from ctx.
 
-import { groupAnswers, groupLabel } from './matching.js';
+import { groupAnswers, groupLabel, suggestPairs, pairKey } from './matching.js';
 
 export const TARGETS = [5, 8, 12];
 export const ANSWER_TIMES = [0, 30, 60, 90]; // 0 = unlimited
@@ -80,15 +80,17 @@ export const isSecondHelpings = (round) => round > 0 && round % 4 === 0;
 
 const CAPTAIN_ACTIONS = new Set([
   'settings', 'start', 'advance', 'skip', 'close', 'merge', 'split', 'reset',
-  'serve', 'next', 'playAgain', 'end',
+  'notSame', 'serve', 'next', 'playAgain', 'end',
 ]);
 
 /**
  * @param {object} ctx hub context: teams(), isCaptain(id), changed(), now(), random(), finish()
  * @param {object|null} saved a snapshot() result to resume from
  * @param {{reload(): void, draw(random: () => number): string}} deck question source
+ * @param {() => object} [language] gives matching.js its `lang`; asked again for each new game
  */
-export function createGame(ctx, saved, deck) {
+export function createGame(ctx, saved, deck, language = () => undefined) {
+  let lang = language();
   let s = saved ? structuredClone(saved) : freshState();
   let timer = null;
   let groupSeq = s.groupSeq ?? 0;
@@ -108,6 +110,7 @@ export function createGame(ctx, saved, deck) {
       groups: [],
       blanks: [],
       autoGroups: null,
+      notSame: [],
       result: null,
       winner: null,
       history: [],
@@ -153,6 +156,7 @@ export function createGame(ctx, saved, deck) {
     s.groups = [];
     s.blanks = [];
     s.autoGroups = null;
+    s.notSame = [];
     s.result = null;
     s.phase = 'question';
     const secs = s.settings.answerTime;
@@ -162,6 +166,7 @@ export function createGame(ctx, saved, deck) {
 
   function newGame() {
     deck.reload();
+    lang = language();
     s.scores = {};
     s.sprout = null;
     s.streak = 0;
@@ -183,7 +188,7 @@ export function createGame(ctx, saved, deck) {
     const answers = s.players
       .filter((id) => teamIds().includes(id))
       .map((id) => ({ teamId: id, text: s.answers[id]?.text ?? '' }));
-    const { groups, blanks } = groupAnswers(answers);
+    const { groups, blanks } = groupAnswers(answers, lang);
     s.autoGroups = groups;
     s.groups = groups.map((members) => ({ id: newGroupId(), members }));
     s.blanks = blanks;
@@ -228,6 +233,14 @@ export function createGame(ctx, saved, deck) {
 
   function labelFor(members) {
     return groupLabel(members.map((id) => s.answers[id]?.text ?? ''));
+  }
+
+  const textOf = (id) => s.answers[id]?.text ?? '';
+
+  /** Never ask "Same?" about these two sets of answers again this question. */
+  function keepApart(some, others) {
+    const pairs = some.flatMap((a) => others.map((b) => pairKey(textOf(a), textOf(b))));
+    s.notSame = [...new Set([...(s.notSame ?? []), ...pairs])];
   }
 
   function toLobby(clear) {
@@ -338,6 +351,7 @@ export function createGame(ctx, saved, deck) {
         const g = s.groups.find((x) => x.members.includes(data.teamId));
         if (!g || g.members.length < 2) return { error: 'That answer is already on its own.' };
         g.members = g.members.filter((id) => id !== data.teamId);
+        keepApart([data.teamId], g.members); // don't ask about what the captain just undid
         s.groups.splice(s.groups.indexOf(g) + 1, 0, { id: newGroupId(), members: [data.teamId] });
         r = true;
         break;
@@ -345,8 +359,17 @@ export function createGame(ctx, saved, deck) {
       case 'reset':
         if (s.phase !== 'check') return { error: 'Not now.' };
         s.groups = (s.autoGroups ?? []).map((members) => ({ id: newGroupId(), members: [...members] }));
+        s.notSame = [];
         r = true;
         break;
+      case 'notSame': { // the captain's "no" to a "Same?"
+        if (s.phase !== 'check') return { error: 'Not now.' };
+        const [a, b] = [data.a, data.b].map((id) => s.groups.find((g) => g.id === id));
+        if (!a || !b || a === b) return { error: 'Those groups have changed.' };
+        keepApart(a.members, b.members);
+        r = true;
+        break;
+      }
       case 'serve':
         if (s.phase !== 'check') return { error: 'Not now.' };
         serve();
@@ -427,6 +450,10 @@ export function createGame(ctx, saved, deck) {
       }));
       v.blanks = [...s.blanks];
       if (!isTv) v.myAnswer = s.answers[viewer]?.text ?? null;
+    }
+    if (s.phase === 'check' && !isTv && ctx.isCaptain(viewer)) {
+      const groups = s.groups.map((g) => ({ id: g.id, texts: [...new Set(g.members.map(textOf))] }));
+      v.maybeSame = suggestPairs(groups, lang, new Set(s.notSame));
     }
     if (s.phase === 'scores') v.result = structuredClone(s.result);
     return v;

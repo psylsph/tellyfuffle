@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalise, sameAnswer, groupAnswers, groupLabel } from '../games/odd-sprout-out/matching.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { normalise, sameAnswer, groupAnswers, groupLabel, maybeSame, parseSynonyms, suggestPairs, pairKey } from '../games/odd-sprout-out/matching.js';
+import { fileLanguage } from '../games/odd-sprout-out/index.js';
+
+const lang = fileLanguage(null); // the real word lists and synonyms
 
 const SHOULD_MATCH = [
   ['Mince pies', 'mince pie'],
@@ -50,11 +56,72 @@ const SHOULD_NOT = [
 ];
 
 for (const [a, b] of SHOULD_MATCH) {
-  test(`matches: ${a} / ${b}`, () => assert.ok(sameAnswer(a, b)));
+  test(`matches: ${a} / ${b}`, () => {
+    assert.ok(sameAnswer(a, b, lang));
+    assert.ok(sameAnswer(a, b), 'without the word lists too');
+  });
 }
 for (const [a, b] of SHOULD_NOT) {
-  test(`does not match: ${a} / ${b}`, () => assert.ok(!sameAnswer(a, b)));
+  test(`does not match: ${a} / ${b}`, () => {
+    assert.ok(!sameAnswer(a, b, lang));
+    assert.ok(!maybeSame(a, b, lang), 'not worth asking about either');
+    assert.ok(!sameAnswer(a, b), 'without the word lists too');
+  });
 }
+
+test('misspellings are joined, and synonyms, with the word lists', () => {
+  for (const [a, b] of [
+    ['gravy', 'gravey'], ['carrot', 'carot'], ['turkey', 'turky'], ['chocolate', 'choclate'], ['scissors', 'sissors'],
+    ['batteries', 'battrys'], ['cranberry sauce', 'cranbury sause'], ['cauliflower', 'colliflower'],
+    ['sellotape', 'cellotape'], ['pigs in blankets', 'pigs in blankits'], ['tooth brush', 'toothbrush'],
+    ['telly', 'TV'], ['sofa', 'settee'], ['Sprouts', 'brussel sprout'], ['mobile phone', 'phone'],
+    ['Yorkshires', 'yorkie pud'], ['Yorkshire pudding', 'yorkshire puding'], ['TV remote', 'the remote control'],
+    ['xmas tree', 'Christmas tree'], ['snowman', 'snowmen'],
+  ]) assert.ok(sameAnswer(a, b, lang), `${a} / ${b}`);
+});
+
+test('two real words are different answers, however alike they look', () => {
+  for (const [a, b] of [
+    ['boots', 'books'], ['bread', 'beard'], ['wine', 'wipe'], ['turkey', 'turnkey'], ['carrot', 'parrot'],
+    ['slippers', 'flippers'], ['Shrek', 'shriek'], ['Dasher', 'Dancer'], ['Twix', 'twin'], ['mouse', 'moose'],
+    ['Grandad', 'Grandpa'], ['yorkshire terrier', 'yorkshire pudding'], ['tea towel', 'tea'],
+  ]) assert.ok(!sameAnswer(a, b, lang), `${a} / ${b}`);
+});
+
+test('"Same?" is asked when the computer is not sure', () => {
+  for (const [a, b] of [['turkey', 'roast turkey'], ['fone', 'phone'], ['necklace', 'neckless'], ['turkey', 'turnkey']]) {
+    assert.ok(!sameAnswer(a, b, lang), `${a} / ${b} not joined`);
+    assert.ok(maybeSame(a, b, lang), `${a} / ${b} asked`);
+    assert.ok(maybeSame(b, a, lang), 'either way round');
+  }
+  for (const [a, b] of [['telly', 'TV'], ['cat', 'hat'], ['7', '7 dwarfs'], ['boots', 'books'], ['turkey', 'sprouts']]) {
+    assert.ok(!maybeSame(a, b, lang), `${a} / ${b} not asked`);
+  }
+  const groups = [{ id: 'x', texts: ['Turkey', 'turkeys'] }, { id: 'y', texts: ['Roast turkey'] }, { id: 'z', texts: ['Ham'] }];
+  assert.deepEqual(suggestPairs(groups, lang), [{ a: 'x', b: 'y' }]);
+  assert.deepEqual(suggestPairs(groups, lang, new Set([pairKey('roast turkey', 'turkey')])), []);
+});
+
+test('a misspelling goes with the closest real word, and never joins two', () => {
+  const g = (...t) => groupAnswers(t.map((text) => ({ teamId: text, text })), lang).groups;
+  assert.deepEqual(g('carrot', 'carot', 'Carrots'), [['carrot', 'Carrots', 'carot']]);
+  assert.deepEqual(g('carrot', 'carot', 'carol'), [['carrot'], ['carot'], ['carol']], 'could be either');
+  assert.deepEqual(g('turkey', 'turky', 'turnkey'), [['turkey', 'turky'], ['turnkey']]);
+  assert.deepEqual(g('brocolli', 'brocoli'), [['brocolli', 'brocoli']], 'both wrong, same answer');
+});
+
+test('synonyms.txt: comments, shared lines, and the family\'s own in the data folder', () => {
+  const map = parseSynonyms('# telly = radio\ntelly = TV\ntv = the goggle box\nalone\n');
+  assert.equal(new Set(['telly', 'tv', 'gogglebox'].map((w) => map.get(w))).size, 1);
+  assert.equal(map.size, 3);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-syn-'));
+  fs.writeFileSync(path.join(dir, 'synonyms.txt'), 'Nanny Pat = Nan\n');
+  const own = fileLanguage(dir);
+  assert.ok(sameAnswer('Nan', 'nanny pat', own));
+  assert.ok(sameAnswer('telly', 'tv', own), 'as well as ours');
+  assert.ok(!sameAnswer('Nan', 'nanny pat', lang));
+  fs.rmSync(dir, { recursive: true });
+});
 
 test('normalise details', () => {
   assert.equal(normalise('Crème Brûlée'), 'cremebrulee');

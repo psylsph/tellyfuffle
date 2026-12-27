@@ -1,6 +1,7 @@
 // Alphabet Stuffing: answer checks and file parsing. Pure: no I/O.
 
-import { words, dropLeading, withinOneEdit } from '../shared/text.js';
+import { words, dropLeading, withinOneEdit, editDistance } from '../shared/text.js';
+import { soundsAlike } from '../shared/language.js';
 
 const ARTICLES = new Set(['the', 'a', 'an']);
 
@@ -27,11 +28,15 @@ export function startsWithLetter(text, letter, { firstOrLast = false } = {}) {
   return firstOrLast && [...list.at(-1)][0] === want;
 }
 
-/** Near match for "Same?": one typo apart, both at least 4 characters, not identical. */
+/**
+ * Near match for "Same?", both at least 4 characters and not identical: one typo apart, two in
+ * longer answers, or spelled as they sound.
+ */
 export function nearMatch(a, b) {
   if (a === b) return false;
   if ([...a].length < 4 || [...b].length < 4) return false;
-  return withinOneEdit(a, b);
+  return withinOneEdit(a, b) || soundsAlike(a, b)
+    || (Math.min(a.length, b.length) >= 8 && editDistance(a, b) <= 2);
 }
 
 const MARKER = /\s*\[first or last word\]\s*$/i;

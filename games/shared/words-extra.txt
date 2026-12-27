@@ -1,0 +1,26 @@
+# Real words, names and brands that words.txt doesn't have. A word that's in neither file is
+# taken for a misspelling, so add anything that is wrongly joined to a word it looks like.
+
+# British words
+telly satsuma satsumas pud puds veg nan nans nana nanna nannan gran grans loo loos bin wellies welly
+brolly brollies choccy choccies bickies biccy biccies pressies pressie prezzie prezzies cuppa cuppas
+crimbo chrimbo chippy chippies fishfinger ketchup mayo naan korma tikka bhaji poppadom poppadoms
+panto pantos dame conker conkers bogey bogeys hoody hoodies onesie onesies pjs jimjams nightie
+parkin stollen panettone clementine clementines tangerine pavlova profiteroles banoffee flapjack
+flapjacks crumpet crumpets pikelet pikelets scone scones trifle marzipan piccalilli chipolata
+chipolatas parsnip parsnips swede swedes courgette courgettes aubergine aubergines rocket beetroot
+hogmanay wifi emoji emojis selfie selfies vlog podcast app apps tablet sudoku karaoke
+
+# Shops, food and other brands
+sellotape hoover blutack tesco asda aldi lidl argos greggs nandos ikea wetherspoons spoons waitrose
+morrisons sainsburys primark maltesers malteser twix bounty snickers toblerone smarties kitkat haribo
+quavers wotsits pringles doritos skips nutella marmite bovril branston weetabix krispies cornflakes
+cheerios shreddies coco pops jammie dodger dodgers hobnob hobnobs digestive digestives jaffa oreo oreos
+bourbon bourbons garibaldi penguin wensleydale paxo bisto oxo fanta pepsi ribena lucozade vimto baileys
+lego playmobil barbie xbox playstation nintendo ipad iphone alexa netflix youtube spotify
+
+# Games, films, television and characters
+monopoly cluedo scrabble twister buckaroo jenga pictionary uno minecraft fortnite roblox mario zelda
+pokemon pikachu shrek elsa olaf moana gruffalo grinch buzz spiderman batman superman wonderwoman
+hogwarts gromit wallace paddington peppa bluey bingo eastenders corrie strictly gladiators elf
+dasher dancer prancer vixen comet cupid donner blitzen rudolph rudolf widow twankey aladdin buttons

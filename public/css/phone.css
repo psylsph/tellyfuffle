@@ -56,8 +56,14 @@ details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
 .how ol { padding-left: 1.3em; margin: 6px 0; }
 .how li { margin-bottom: 6px; }
 .remove-teams ul { list-style: none; margin: 0; padding: 0; }
-.remove-teams li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(var(--ink-rgb), .2); }
-.remove-teams li .who { flex: 1; min-width: 0; }
+.remove-teams li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(var(--ink-rgb), .2); }
+.remove-teams li .who { flex: 1; min-width: 0; gap: 10px; }
+/* AI and Away stay beside the name, or go under a long one: never beside the button. */
+.remove-teams .labels { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.remove-teams .btn { flex: none; border-width: 2px; box-shadow: none; }
+
+.take-over { padding: 8px 16px 24px; text-align: center; }
+.take-over[hidden] { display: none; }
 
 /* question */
 .question .q-text { font-family: var(--heading); font-size: 26px; line-height: 1.15; margin: 6px 0 16px; }
@@ -70,6 +76,9 @@ details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
 .clock.urgent { color: var(--danger); }
 
 /* check */
+.same-ask { background: var(--highlight); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px 14px; margin-bottom: 12px; }
+.same-ask p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.same-ask .row { margin-top: 10px; }
 .q-small { font-family: var(--heading); font-size: 20px; margin: 0 0 12px; line-height: 1.15; }
 .check .slip { margin: 6px 0 10px; }
 .check .slip-label { font-size: 22px; }

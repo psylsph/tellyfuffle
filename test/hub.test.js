@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRoom, sink, flush } from './helpers.js';
+import { makeRoom, sink, flush, stubAi } from './helpers.js';
 import { cleanName } from '../hub/room.js';
 
 test('name rules: trim, collapse, length, emoji, required', () => {
@@ -104,6 +104,32 @@ test('first team is captain; handover after 20 seconds to longest-joined connect
   room.destroy();
 });
 
+test('any human team can take over as captain at any time, and AI teams and the TV cannot', async () => {
+  const { room } = makeRoom({ minTeams: 1, ai: stubAi() });
+  const [a, b] = ['A', 'B'].map((n) => room.join(n).token);
+  const id = (t) => room.teamForToken(t).id;
+  const phone = sink();
+  room.connect(a, sink());
+  assert.equal(room.action(a, 'takeCaptain').error, "You're already the captain.");
+  room.action(a, 'addAiTeams');
+  room.connect(b, phone);
+  assert.equal(room.action(a, 'start'), true);
+  room.action(b, 'draft', { text: 'half an ans' });
+  assert.equal(room.action(b, 'takeCaptain'), true, 'mid-question too');
+  assert.equal(room.captainId, id(b));
+  assert.equal(room.viewFor(id(a)).ai, undefined, 'the old captain loses the captain-only settings');
+  assert.equal(room.viewFor(id(b)).game.myAnswer.text, 'half an ans', 'nothing typed is lost');
+  assert.equal(room.action(a, 'close').error, 'Only the captain can do that.');
+  await flush();
+  assert.equal(phone.last().you.captain, true);
+  assert.ok(room.bots.length, 'AI teams are seated');
+  assert.ok(room.action(room.bots[0].token, 'takeCaptain').error);
+  assert.ok(room.action('tv', 'takeCaptain').error);
+  assert.equal(room.captainId, id(b));
+  assert.equal(room.action(a, 'takeCaptain'), true, 'and it can be taken back');
+  room.destroy();
+});
+
 test('non-captains are refused captain actions', () => {
   const { room } = makeRoom({ minTeams: 1 });
   const toks = ['A', 'B', 'C'].map((n) => room.join(n).token);
@@ -191,13 +217,43 @@ test('time up uses drafts; late joiners wait for the next question', () => {
   room.destroy();
 });
 
+test('"Same?": only the captain is asked, and an answer sticks for the question', () => {
+  const { room } = makeRoom({ minTeams: 1 });
+  const toks = ['A', 'B', 'C', 'D'].map((n) => room.join(n).token);
+  toks.forEach((t) => room.connect(t, sink()));
+  const ids = toks.map((t) => room.teamForToken(t).id);
+  const asked = (i = 0) => room.game.viewFor(ids[i]).maybeSame;
+  room.action(toks[0], 'start');
+  assert.equal(asked(), undefined, 'nothing while answers are open');
+  ['Turkey', 'Roast turkey', 'telly', 'TV'].forEach((text, i) => room.action(toks[i], 'lock', { text }));
+  let g = room.game.viewFor(ids[0]).groups;
+  assert.deepEqual(g.map((x) => x.members.length), [1, 1, 2], 'telly and TV joined by themselves');
+  assert.deepEqual(asked(), [{ a: g[0].id, b: g[1].id }]);
+  assert.equal(asked(1), undefined, 'other phones are not asked');
+  assert.equal(room.game.viewFor('tv').maybeSame, undefined, 'nor is the TV');
+  const pair = asked()[0];
+  assert.equal(room.action(toks[1], 'notSame', pair).error, 'Only the captain can do that.');
+  assert.ok(room.action('tv', 'notSame', pair).error);
+  assert.ok(room.action(toks[0], 'notSame', { a: pair.a, b: 'nope' }).error);
+  assert.equal(room.action(toks[0], 'notSame', pair), true);
+  assert.deepEqual(asked(), [], 'no means no');
+  assert.equal(room.action(toks[0], 'reset'), true);
+  assert.equal(asked().length, 1, 'Reset asks again');
+  assert.equal(room.action(toks[0], 'merge', { from: asked()[0].b, to: asked()[0].a }), true);
+  g = room.game.viewFor(ids[0]).groups;
+  assert.deepEqual(g.map((x) => x.members.length), [2, 2]);
+  room.action(toks[0], 'split', { teamId: ids[1] });
+  assert.deepEqual(asked(), [], 'pulling an answer out counts as a no');
+  room.destroy();
+});
+
 test('captain regrouping: merge, split, reset', () => {
   const { room } = makeRoom({ minTeams: 1 });
   const toks = ['A', 'B', 'C', 'D'].map((n) => room.join(n).token);
   toks.forEach((t) => room.connect(t, sink()));
   const ids = toks.map((t) => room.teamForToken(t).id);
   room.action(toks[0], 'start');
-  ['telly', 'TV', 'tv', 'radio'].forEach((a, i) => room.action(toks[i], 'lock', { text: a }));
+  ['wireless', 'Radio', 'radio', 'kettle'].forEach((a, i) => room.action(toks[i], 'lock', { text: a }));
   let g = room.game.viewFor('tv').groups;
   assert.equal(g.length, 3);
   assert.equal(room.action(toks[0], 'merge', { from: g[0].id, to: g[1].id }), true);

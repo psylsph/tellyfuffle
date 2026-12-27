@@ -52,7 +52,7 @@ export function nameError(name) {
 }
 
 const AI_ACTIONS = new Set(['aiRefresh', 'aiModel', 'aiAlwaysPhi4', 'aiPhi4Choice', 'aiTest', 'addAiTeams', 'removeAiTeams']);
-const HUB_ACTIONS = new Set(['rename', 'removeTeam', 'resume', 'dismissResume', 'pickGame', 'theme', ...AI_ACTIONS]);
+const HUB_ACTIONS = new Set(['takeCaptain', 'rename', 'removeTeam', 'resume', 'dismissResume', 'pickGame', 'theme', ...AI_ACTIONS]);
 
 export class Room {
   /**
@@ -452,6 +452,12 @@ export class Room {
         this.changed();
         return true;
       }
+      case 'takeCaptain': // anyone in the room may take over, at any time
+        if (this.teams.get(teamId).bot) return { error: "AI teams can't be captain." };
+        if (captain) return { error: "You're already the captain." };
+        this.captainId = teamId;
+        this.changed();
+        return true;
       case 'removeTeam':
         if (!captain) return { error: 'Only the captain can do that.' };
         if (data.teamId === teamId) return { error: "You can't remove your own team." };

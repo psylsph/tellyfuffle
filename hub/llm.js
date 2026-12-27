@@ -74,9 +74,13 @@ export function findEngine(root) {
   return known ?? engineOnPath();
 }
 
-/** All the threads of a small computer; half of a bigger one, where the rest are hyper-threads. */
+/**
+ * All but one thread of a small computer; half of a bigger one, where the rest are hyper-threads.
+ * Never all of them: the threads wait for each other, so one busy core (the TV page, say) makes
+ * every answer take many times longer. Measured on 4 cores: 0.5 s with 3 threads, minutes with 4.
+ */
 export function threadCount(available = os.availableParallelism()) {
-  return available <= 4 ? available : Math.min(8, Math.max(4, Math.floor(available / 2)));
+  return available <= 4 ? Math.max(1, available - 1) : Math.min(8, Math.max(3, Math.floor(available / 2)));
 }
 
 /** A port nothing is using. A fixed one can stay blocked for a minute after a restart. */

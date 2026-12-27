@@ -99,12 +99,14 @@ export function removeTeams(state, api) {
   const others = state.teams.filter((t) => t.id !== state.you?.id);
   if (!state.you?.captain || !others.length) return null;
   keptRemove.replaceChildren(keptRemove.firstChild, h('ul', null, others.map((t) => h('li', null,
-    h('span', { class: 'who' }, crown(t.colour), h('span', { class: 'name' }, t.name)),
-    aiTag(t),
-    t.connected ? null : h('span', { class: 'tag away' }, 'Away'),
+    h('span', { class: 'who' }, crown(t.colour), h('span', { class: 'labels' },
+      h('span', { class: 'name' }, t.name),
+      aiTag(t),
+      t.connected ? null : h('span', { class: 'tag away' }, 'Away'))),
     h('button', {
       type: 'button',
-      class: 'btn danger small',
+      class: 'btn danger ghost small',
+      'aria-label': `Remove ${t.name}`,
       onclick: busy(async () => {
         if (confirm(`Remove ${t.name} from the game?`)) await api.action('removeTeam', { teamId: t.id });
       }),

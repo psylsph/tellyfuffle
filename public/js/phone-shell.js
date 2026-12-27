@@ -9,6 +9,11 @@ const app = document.getElementById('app');
 const overlay = h('div', { class: 'overlay', hidden: true });
 app.after(overlay);
 let panel = null;
+// Every phone but the captain's can take over, in any game and at any point in it.
+const takeOver = h('button', { type: 'button', class: 'btn ghost small', onclick: becomeCaptain }, 'Become Captain');
+const takeOverBar = h('div', { class: 'take-over', hidden: true }, takeOver);
+overlay.after(takeOverBar);
+let takeCaptain = null;
 const toastEl = document.getElementById('toast');
 let conn = null;
 let view = null;
@@ -36,7 +41,27 @@ const GONE_MESSAGES = {
   unknown: '',
 };
 
+const captainName = (state) => state?.teams.find((t) => t.captain)?.name;
+
+async function becomeCaptain() {
+  const name = captainName(lastState);
+  if (!takeCaptain || !confirm(name ? `${name} is the captain. Take over?` : 'Become the captain?')) return;
+  takeOver.disabled = true;
+  await takeCaptain();
+  takeOver.disabled = false;
+}
+
+/** Show or hide the button, and tell both phones when the captain changes. */
+function captainChanged(before, state) {
+  takeOverBar.hidden = !state.you || state.you.captain;
+  if (!before?.you || !state.you || before.you.captain === state.you.captain) return;
+  const name = captainName(state);
+  if (state.you.captain) toast("You're the captain now.");
+  else if (name) toast(`${name} is the captain now.`);
+}
+
 function showJoin() {
+  takeOverBar.hidden = true;
   conn?.stop();
   conn = null;
   lastState = null;
@@ -109,6 +134,7 @@ function connect(token) {
       api.action('aiRefresh', { quiet: true });
     },
   };
+  takeCaptain = () => api.action('takeCaptain');
   function closeOverlay() {
     panel = null;
     overlay.hidden = true;
@@ -121,6 +147,7 @@ function connect(token) {
       // A new server (restarted or updated) may have new page code: reload to pick it up.
       if (seenServerId && state.serverId && state.serverId !== seenServerId) { location.reload(); return; }
       seenServerId = state.serverId;
+      captainChanged(lastState, state);
       lastState = state;
       applyTheme(state.theme);
       if (panel) {

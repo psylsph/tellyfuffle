@@ -1,21 +1,27 @@
 // Odd Sprout Out's part of an AI team (the rest is hub/ai-player.js): the prompt, reading the
 // reply, and locking it in. It sees only its own phone's view, so never anyone else's answer.
+//
+// It asks for a few answers and picks one to suit the persona. Asked for just one, the model
+// gives both AI teams its favourite about half the time, and leaves a lone human with the Sprout.
 
 import { stripThinking } from '../../hub/ai.js';
+import { pickFor } from '../../hub/ai-player.js';
+import { sameAnswer } from './matching.js';
 
 const BASE =
   'You are a player in a family party game at Christmas in the United Kingdom. Everyone answers ' +
-  'the same question, and you score by giving the SAME answer as most other players. Give the ' +
-  'answer most British families would give. Use British words (sweets, not candy; crisps, not ' +
-  'chips; Father Christmas; decorations, not ornaments). Always commit to one specific answer, ' +
-  'even for opinion questions; never say it depends. Reply with the answer only: one to four ' +
-  'words, or the full title of a song or film, no quotes, no full stop, no explanation.';
+  'the same question, and you score by giving the SAME answer as most other players. Give four ' +
+  'different answers that British families would often give, the most popular first. Use ' +
+  'British words (sweets, not candy; crisps, not chips; Father Christmas; decorations, not ' +
+  'ornaments). Always give specific answers, even for opinion questions; never say it depends. Reply with the four answers only, one per ' +
+  'line: each one to four words, or the full title of a song or film, no quotes, no full stop, ' +
+  'no explanation.';
 
 const EXAMPLES = [
-  ['Name a fruit.', 'Apple'],
-  ['What do people put on their chips?', 'Vinegar'],
-  ['Name something you hang on a Christmas tree.', 'Baubles'],
-  ['Name a hot drink.', 'Tea'],
+  ['Name a fruit.', 'Apple\nBanana\nOrange\nStrawberry'],
+  ['What do people put on their chips?', 'Vinegar\nSalt\nKetchup\nGravy'],
+  ['Name something you hang on a Christmas tree.', 'Baubles\nTinsel\nFairy lights\nCandy canes'],
+  ['Name a hot drink.', 'Tea\nCoffee\nHot chocolate\nMulled wine'],
 ];
 
 // Questions answered with a title, which can be longer than an ordinary answer.
@@ -68,6 +74,16 @@ export function cleanReply(text, { title = false } = {}) {
   return [...out].slice(0, 40).join('');
 }
 
+/** The usable, different answers in a reply, one per line, with any list markers removed. */
+export function readList(text, opts) {
+  const out = [];
+  for (const line of stripThinking(text).split(/\r?\n/)) {
+    const answer = cleanReply(line.replace(/^\s*(?:\d+[.)]\s+|[-*•]\s+)/, ''), opts);
+    if (answer && !out.some((a) => sameAnswer(a, answer))) out.push(answer);
+  }
+  return out.slice(0, 4);
+}
+
 /**
  * What an AI team does on this state: null if nothing (not answering, or already locked in).
  * Built only from this team's own phone view: the question, never anyone's answers.
@@ -78,7 +94,7 @@ export function turn(g, persona) {
   return {
     key: `${g.round}:${g.question}`,
     remainingMs: g.remainingMs ?? null,
-    maxTokens: title ? 24 : 16,
+    maxTokens: title ? 72 : 48,
     // Everything before the last message is the same for every request, so the model server
     // can reuse its prompt cache; only the persona and the question are new each time.
     messages: [
@@ -86,7 +102,10 @@ export function turn(g, persona) {
       ...EXAMPLES.flatMap(([q, a]) => [{ role: 'user', content: q }, { role: 'assistant', content: a }]),
       { role: 'user', content: persona.flavour ? `(${persona.flavour})\n${g.question}` : g.question },
     ],
-    parse: (text) => cleanReply(text, { title }),
+    parse(text, random = Math.random) {
+      const list = readList(text, { title });
+      return list.length ? pickFor(persona, list, random) : null;
+    },
     submit: (act, text) => act('lock', { text: text ?? '' }),
   };
 }

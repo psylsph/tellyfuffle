@@ -3,7 +3,7 @@
 // so a state update never rebuilds or clears a text box someone is typing in.
 
 import { h, aiTag, teamLabel, crown, pie, sprout, localDeadline, secondsLeft, ordinal } from '/js/lib.js';
-import { gamePicker, themePicker, aiLobbyButtons } from '/js/hub-ui.js';
+import { gamePicker, themePicker, aiLobbyButtons, removeTeams } from '/js/hub-ui.js';
 
 const MAX_ANSWER = 40;
 const NO_TOP = {
@@ -163,7 +163,7 @@ function lobbyScreen(state, api) {
           button('Start Fresh Instead', busy(() => api.action('dismissResume')), 'ghost')));
       }
       items.push(button(need ? `Need ${need} More Team${need === 1 ? '' : 's'}` : 'Start The Game', busy(() => api.action('start')), 'big primary', { disabled: need > 0 }));
-      items.push(teamList(s, api));
+      items.push(removeTeams(s, api));
       set(captainBox, ...items);
     },
   };
@@ -178,20 +178,6 @@ function keptDetails(key, summary, cls) {
 function fill(details, items) {
   details.replaceChildren(details.firstChild, ...items.filter(Boolean));
   return details;
-}
-
-function teamList(state, api) {
-  const others = state.teams.filter((t) => t.id !== state.you?.id);
-  if (!others.length) return null;
-  return fill(keptDetails('remove', 'Remove A Team', 'remove-teams'), [
-    h('ul', null, others.map((t) => h('li', null,
-      who(t),
-      t.connected ? null : h('span', { class: 'tag away' }, 'Away'),
-      button('Remove', busy(async () => {
-        if (confirm(`Remove ${t.name} from the game?`)) await api.action('removeTeam', { teamId: t.id });
-      }), 'danger small'),
-    ))),
-  ]);
 }
 
 // ---- question --------------------------------------------------------------------------
@@ -353,9 +339,16 @@ function checkScreen(state, api) {
               ? button('Pull Out', busy(() => api.action('split', { teamId: m.teamId })), 'small ghost')
               : null))));
       });
-      set(body, 
+      const labelOf = (id) => g.groups.find((gr) => gr.id === id)?.label;
+      const asks = (g.maybeSame ?? []).map(({ a, b }) => h('div', { class: 'same-ask' },
+        h('p', null, `“${labelOf(a)}” and “${labelOf(b)}”: same answer?`),
+        h('div', { class: 'row' },
+          button('Same', busy(() => { selectedGroup = null; return api.action('merge', { from: b, to: a }); }), 'small primary'),
+          button('Different', busy(() => api.action('notSame', { a, b })), 'small ghost'))));
+      set(body,
         ...head,
         h('h2', null, 'Check The Answers'),
+        asks,
         h('p', { class: 'small' }, help),
         h('div', { class: 'groups' }, cards),
         g.blanks.length ? h('p', { class: 'small' }, 'No answer: ' + g.blanks.map((id) => teamName(s, id)).join(', ')) : null,
@@ -451,7 +444,7 @@ function captainMenu(state, api) {
       if (confirm('End the game now? The current leader wins.')) await api.action('end');
     }), 'danger'));
   }
-  items.push(teamList(state, api));
+  items.push(removeTeams(state, api));
   return [g.phase === 'question' ? finishButton(state, api) : null, fill(keptDetails('tools', 'Captain Tools', 'captain-tools'), items)];
 }
 

@@ -38,6 +38,8 @@ test('answer keys ignore case, accents, punctuation and leading articles', () =>
 test('near matches: Martin and Marvin are "Same?", not merged', () => {
   assert.ok(nearMatch(answerKey('Martin'), answerKey('Marvin')));
   assert.ok(!nearMatch(answerKey('Martin'), answerKey('martin')), 'exact matches are not near matches');
+  assert.ok(nearMatch(answerKey('Philip'), answerKey('Fillip')), 'spelled as it sounds');
+  assert.ok(nearMatch(answerKey('Cauliflower'), answerKey('Colliflower')), 'two typos in a long answer');
   assert.ok(!nearMatch(answerKey('Bob'), answerKey('Rob')), 'too short to flag');
   assert.ok(!nearMatch(answerKey('Bristol'), answerKey('Brighton')));
 });

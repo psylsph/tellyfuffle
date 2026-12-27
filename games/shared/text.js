@@ -49,4 +49,19 @@ export function withinOneEdit(a, b) {
   return true;
 }
 
+/** How many inserts, deletes, substitutions and swaps of neighbours turn a into b. */
+export function editDistance(a, b) {
+  const x = [...a];
+  const y = [...b];
+  const d = x.map((_, i) => [i + 1]);
+  d.unshift(Array.from({ length: y.length + 1 }, (_, j) => j));
+  for (let i = 1; i <= x.length; i++) {
+    for (let j = 1; j <= y.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && x[i - 1] === y[j - 2] && x[i - 2] === y[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[x.length][y.length];
+}
+
 export const isBlank = (text) => String(text ?? '').trim() === '';

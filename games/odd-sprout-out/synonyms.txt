@@ -1,0 +1,90 @@
+# Different ways to say the same thing. Each line is one answer: these are always joined.
+# Capitals, plurals and "the" don't matter. Reloaded for every new game, so add your family's own.
+# A synonyms.txt in the data folder is read as well.
+#
+# Only put things on one line that nobody would argue about. Leave out near misses, such as
+# Grandad and Grandpa (often two people), or turkey and roast turkey (the captain is asked).
+
+# Around the house
+telly = tv = television = telly box = tele
+sofa = settee = couch
+toilet = loo = lavatory = lav
+bin = dustbin = rubbish bin
+fridge = refrigerator
+hoover = vacuum = vacuum cleaner
+sellotape = sticky tape
+remote control = remote = tv remote = telly remote = television remote = tv remote control
+phone = telephone = mobile = mobile phone = smartphone
+bike = bicycle = push bike
+umbrella = brolly
+torch = flashlight
+rubber band = elastic band
+light bulb = lightbulb = bulb
+hoovering = vacuuming = doing the hoovering
+washing up = doing the washing up = doing the dishes = washing the dishes
+ironing = doing the ironing
+
+# Clothes
+pyjamas = pjs = jimjams = pajamas
+jumper = pullover = sweater
+wellies = wellington boots = wellingtons
+trainers = sneakers
+sock = sox
+christmas jumper = xmas jumper
+
+# Food and drink
+sprout = brussels sprout = brussel sprout
+yorkshire pudding = yorkshires = yorkie pudding = yorkie pud = yorkshire pud
+sweets = candy
+crisps = potato crisps
+biscuit = bickie = biccy
+doughnut = donut
+ketchup = tomato ketchup = tomato sauce = red sauce
+mayonnaise = mayo
+cup of tea = tea = cuppa = a brew
+hot chocolate = cocoa
+cauliflower = cauli
+spaghetti bolognese = spag bol
+macaroni cheese = mac and cheese
+fizzy drink = pop = fizzy pop
+christmas pudding = christmas pud = xmas pudding = xmas pud
+roast potatoes = roasties = roast spuds
+mashed potato = mash
+potato = spud
+pigs in blankets = pigs in blanket
+vegetables = veg
+cheese and onion = cheese n onion
+salt and vinegar = salt n vinegar
+
+# Christmas
+christmas = xmas = crimbo = chrimbo
+present = gift = pressie = prezzie
+christmas tree = xmas tree
+christmas card = xmas card
+cracker = christmas cracker = xmas cracker
+fairy lights = christmas lights = xmas lights
+new year's eve = nye = hogmanay
+
+# People
+mum = mummy = mom = mam
+dad = daddy
+grandad = granddad
+grandma = grandmother
+margaret = margret
+policeman = police officer = copper
+fireman = firefighter
+dustman = binman = bin man
+
+# Animals and outdoors
+rabbit = bunny = bunny rabbit
+dog = doggy
+cat = kitty = pussycat
+hippo = hippopotamus
+rhino = rhinoceros
+football = soccer
+film = movie
+cinema = the pictures
+aeroplane = plane = airplane
+grey = gray
+rain = raining = rainy
+snow = snowing

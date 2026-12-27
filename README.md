@@ -31,7 +31,7 @@ npm start
 
 The terminal prints the TV address and the address phones join at, and opens the TV page in your browser. Put that window on the TV (full screen with F11), and tap anywhere once: sound is on by default, but browsers only start it after a tap or key press.
 
-On the phones: scan the QR code, type a team name and tap **Join**. The first team to join is the **captain**: their phone gets the settings, **Start The Game** and the controls for each round. Space, Enter or the small **Next** button on the TV also move the game on.
+On the phones: scan the QR code, type a team name and tap **Join**. The first team to join is the **captain**: their phone gets the settings, **Start The Game** and the controls for each round. Anyone can take over at any time: tap **Become Captain** at the bottom of their phone. Space, Enter or the small **Next** button on the TV also move the game on.
 
 ```sh
 npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
@@ -41,10 +41,10 @@ npm test   # scoring, matching, hub, privacy and a full five-team game over HTTP
 
 When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI Teams**. Robo Rudolph and Tin Elf sit at the table like any other team, marked **AI** on the TV and the phones, and that makes the three teams a game needs. They work for the first two games:
 
-- **Odd Sprout Out:** each AI team asks the model for the answer most British families would give.
-- **Alphabet Stuffing:** each asks for all twelve categories at once, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
+- **Odd Sprout Out:** each AI team asks the model for a few answers most British families would give, and picks one.
+- **Alphabet Stuffing:** each asks for all twelve categories at once, picks between two answers for each, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
 
-They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, so they don't always agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI Teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
+They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, and pick for themselves, so they only sometimes agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI Teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
 
 The button is greyed out, with the reason, until a model is ready: see AI settings below.
 
@@ -86,7 +86,7 @@ Choices are saved straight away in `data/settings.json` (`/data` in Docker) and 
 | `AI_BASE_URL`, `AI_API_KEY`, `PHI4_MODEL` | The model server for AI teams: see AI settings above. |
 | `MODEL_DIR=./models` | Where the built-in model is kept. |
 | `LLM_MODEL`, `LLAMA_SERVER` | Use a different model file (`.gguf`) or `llama-server` program for the built-in model. |
-| `LLM_THREADS=4` | Processor threads for the built-in model, if the number picked automatically is wrong. |
+| `LLM_THREADS=3` | Processor threads for the built-in model, if the number picked automatically is wrong. |
 
 ## Run it in Docker
 
@@ -157,7 +157,7 @@ When the server restarts, open TV and phone pages reload themselves, so they alw
 ## How a round works
 
 1. The TV shows a question. Each team types an answer on their phone and taps **Lock It In**. Answers can be changed until the question closes, and an answer that isn't locked in still counts. It closes when every connected team has locked in, when the captain taps **Finish Question Now**, or when time runs out if the captain set a limit in the lobby (30, 60 or 90 seconds; unlimited by default).
-2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the", small typos, and treats "twenty-one" and "21", or "Santa" and "Father Christmas", as the same). The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
+2. Answers are grouped on the TV. The computer groups the same answer automatically (it ignores capitals, plurals, "the" and misspellings, and treats "twenty-one" and "21", "Santa" and "Father Christmas", or "telly" and "TV" as the same). When it isn't sure, such as "turkey" and "roast turkey", it asks the captain: tap **Same** or **Different**. The captain has the final say: tap one group then another to join them, or **Pull Out** a team to split it off. **Reset** undoes this.
 3. The captain taps **Serve The Pies**. Every team in the biggest group wins a pie. If there's a tie for biggest, nobody does.
 4. If exactly one team is on its own, it takes the Sprout. A Sprout holder who gives the top answer two questions running eats the Sprout and gets rid of it.
 5. Every fourth question is **Second Helpings**: 2 pies.
@@ -168,7 +168,7 @@ The first team to the target (5, 8 or 12 pies) without the Sprout wins. If two t
 
 1. **Letter.** The TV shows the letter and the categories. The captain can **Redraw** first, then taps **Start The Round**. There's no time limit unless the captain sets one in the lobby (3, 5 or 10 minutes).
 2. **Answering.** Each phone has twelve boxes; the keyboard's Next/Enter moves to the next one. Answers save as you type and come back after a refresh. A box that doesn't start with the letter gets a warning. Tap **I'm Done** when finished (tap again to keep writing). The round ends when every connected team is done, when the captain taps **Finish Round Now**, or when time runs out if there's a limit. The TV only shows who is done, never answers.
-3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same As …**) or **Pull Apart**, and go **Back** to earlier categories.
+3. **Review.** The TV shows one category at a time with every team's answer and points. Capitals, accents and a leading "the", "a" or "an" are ignored; for *Music artist or band* and *Book character* the first or last word may start with the letter ("David Bowie" counts for D or B). Wrong-letter answers are rejected automatically. Exactly matching answers are joined automatically; close ones (Martin/Marvin, Philip/Fillip) are marked **Same?** and left for the captain. On their phone the captain can **Reject**/**Allow** an answer, join it to another (**Same As …**) or **Pull Apart**, and go **Back** to earlier categories.
 4. **Scores.** The captain taps **Confirm Scores**: only then are the round's points added. Unique answer 2, shared answer 1 each, blank or rejected 0.
 
 After the last letter (1, 3 or 5 letters), the highest total wins; ties are joint winners.
@@ -212,6 +212,8 @@ Questions live in `games/odd-sprout-out/questions.txt`, one per line, with `#` f
 
 Questions already asked are remembered in `data/used.json` so they don't repeat across evenings; when every question has been used the list starts again. Delete that file to reset it.
 
+Different ways to say the same thing are in `games/odd-sprout-out/synonyms.txt`, one answer per line: `telly = tv = television`. For your family's own words, make a `synonyms.txt` in the data folder in the same format. Both are read again for each new game. If a real word or name is wrongly taken for a misspelling, add it to `games/shared/words-extra.txt` and restart.
+
 ## If something goes wrong
 
 **Phones can't connect**
@@ -243,6 +245,7 @@ games/odd-sprout-out/
   matching.js              answer normalising and grouping, pure
   deck.js                  questions.txt and used.json
   questions.txt            one question per line, # for comments, ## for sections
+  synonyms.txt             answers that mean the same, such as telly = tv
   bot.js                   AI team: prompt and answer clean-up
   tv.js  phone.js          client views
 games/alphabet-stuffing/

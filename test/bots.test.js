@@ -3,10 +3,10 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanReply, turn as osoTurn } from '../games/odd-sprout-out/bot.js';
+import { cleanReply, readList, turn as osoTurn } from '../games/odd-sprout-out/bot.js';
 import { parseAnswers } from '../games/alphabet-stuffing/bot.js';
 import { parseCategories } from '../games/alphabet-stuffing/checking.js';
-import { createAiPlayer, AI_PERSONAS } from '../hub/ai-player.js';
+import { createAiPlayer, pickFor, AI_PERSONAS } from '../hub/ai-player.js';
 import { Room } from '../hub/room.js';
 import oso from '../games/odd-sprout-out/index.js';
 import alphabet from '../games/alphabet-stuffing/index.js';
@@ -36,6 +36,26 @@ test('song and film questions accept longer titles, but not sentences', () => {
   assert.equal(ask('Name a fruit.').parse('All I Want for Christmas Is You'), null, 'only for titles');
 });
 
+test('the model gives a list, and each persona picks from it: the two AI teams rarely agree', () => {
+  assert.deepEqual(readList('1. Tea\n2) Coffee\n- the tea\n\nIt depends\n* Hot chocolate'), ['Tea', 'Coffee', 'Hot chocolate'],
+    'markers, repeats and hedges removed');
+  assert.deepEqual(readList('10\n12\n7'), ['10', '12', '7'], 'a number is an answer, not a marker');
+
+  const [rudolph, elf] = AI_PERSONAS;
+  const list = ['Tea', 'Coffee', 'Cocoa', 'Mulled wine'];
+  const pick = (persona, r) => osoTurn({ phase: 'question', playing: true, round: 1, question: 'Name a hot drink.' }, persona)
+    .parse(list.join('\n'), () => r);
+  let agree = 0;
+  let obvious = 0;
+  for (let i = 0; i < 100; i++) {
+    if (pick(rudolph, (i + 0.5) / 100) === 'Tea') obvious += 1;
+    for (let j = 0; j < 100; j++) if (pick(rudolph, (i + 0.5) / 100) === pick(elf, (j + 0.5) / 100)) agree += 1;
+  }
+  assert.equal(obvious, 50, 'Rudolph goes for the obvious one half the time');
+  assert.ok(agree > 1000 && agree < 3500, `they agree sometimes, not usually: ${agree / 100}%`);
+  assert.equal(pickFor(elf, ['Only'], () => 0.99), 'Only');
+});
+
 test('cleanReply tidies model output and rejects hedges', () => {
   assert.equal(cleanReply('Tinsel.'), 'Tinsel');
   assert.equal(cleanReply('"Mince pie"\nBecause...'), 'Mince pie');
@@ -63,6 +83,10 @@ test('Alphabet Stuffing answers are read from JSON and checked on our side', () 
   assert.deepEqual(parseAnswers(reply, cats, 'B'), ['Ben', 'Blue', 'David Bowie', ''], 'wrong letter dropped');
   assert.deepEqual(parseAnswers('{"Boy\'s name": "", "Colour": "None"}', cats, 'B'), ['', '', '', ''], 'blanks stay blank');
   assert.deepEqual(parseAnswers('{"1": "Bob", "2": 7}', cats, 'B'), ['Bob', '', '', ''], 'numbered keys, non-strings ignored');
+  const two = '{"Boy\'s name": ["Ben", "Bill"], "Colour": ["Green", "Blue"], "Country": ["", "Belgium"]}';
+  assert.deepEqual(parseAnswers(two, cats, 'B', () => 0), ['Ben', 'Blue', '', 'Belgium'], 'one of the usable ones');
+  assert.deepEqual(parseAnswers(two, cats, 'B', () => 0.99), ['Bill', 'Blue', '', 'Belgium']);
+  assert.deepEqual(parseAnswers('{"Boy\'s name": ["Ben", "Bill"], "Colour": ["Bl', cats, 'B', () => 0), ['Ben', '', '', ''], 'cut off in a list');
   assert.equal(parseAnswers('Ben, Blue, Bowie', cats, 'B'), null, 'not JSON: ask again');
   assert.deepEqual(parseAnswers('{"Boy\'s name": "Ben", "Colour": "Bl', cats, 'B'), ['Ben', '', '', ''], 'cut off by the token limit: complete pairs kept');
   assert.deepEqual(parseAnswers(`{"Boy's name": "B${'o'.repeat(50)}"}`, cats, 'B'), ['', '', '', ''], 'too long');
@@ -328,7 +352,7 @@ test('AI teams play Alphabet Stuffing: one JSON request each, answers checked', 
   await until(() => room.game.viewFor('tv').done?.length === 2);
   const asks = ai.requests.filter((r) => r.opts.maxTokens !== 1);
   assert.equal(asks.length, 2, 'one request per AI team');
-  assert.ok(asks.every((r) => r.opts.maxTokens <= 384));
+  assert.ok(asks.every((r) => r.opts.maxTokens <= 640));
   assert.match(asks[0].messages[0].content, /never invent/);
   assert.match(asks[0].messages[1].content, /Letter: B/);
   room.action(a, 'done', { answers: ['Bob', 'Blue', ''] });

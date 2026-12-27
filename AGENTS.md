@@ -58,7 +58,7 @@ Run `npm test` before calling a change finished. There is no build step or linte
 - 12 teams at most; each game sets its own minimum. Late joiners start on zero from the next question.
 
 **Captain**
-- The first human team to join. After 20 seconds disconnected, the role passes to the longest-joined connected human team, and doesn't pass back by itself. AI teams are never captain.
+- The first human team to join. Any other human team can take over at any time, in any game, with **Become Captain** on its phone (it asks first, and both phones are told). After 20 seconds disconnected, the role passes to the longest-joined connected human team, and doesn't pass back by itself. AI teams are never captain.
 - The TV page has no login, so its actions are an allow-list: advance, stop the game, pick the game, resume or dismiss a saved game, and switch Christmas mode. Refuse everything else.
 
 **Snapshots.** State is in memory. `snapshot.json` is written when a game calls `ctx.scored()`, and **Resume Last Game** is offered if it's under 12 hours old. Data files are written to a temp file, then renamed.
@@ -134,13 +134,15 @@ Match the most popular answer. During `question` the TV shows who has answered, 
 | 1, 1, 1 | Nobody | Unchanged |
 | 3, blank | The 3 | Unchanged |
 
-**Matching** (`matching.js`). The computer makes a first pass; the captain has the final say, with merge, pull out and **Reset**, live on the TV.
+**Matching** (`matching.js`). The computer makes a first pass; the captain has the final say, with merge, pull out and **Reset**, live on the TV. Join only what nobody would argue about; ask the captain about the rest.
 - *Normalise:* strip accents, case and punctuation; `&` becomes `and`; drop a leading a/an/the/my; number words become digits ("a dozen" is 12); make each word singular; remove spaces.
-- *Group:* exact matches first. Then allow one typo (insert, delete, substitute or swap) only if both answers have 6+ characters, share a first letter and contain no digits.
+- *Synonyms:* `synonyms.txt`, plus the family's own `synonyms.txt` in the data folder, reloaded for each new game. The longest phrase is swapped first, inside longer answers too.
+- *Misspellings:* two real words are never joined, however alike they look (boots, books). If one isn't a real word, allow one edit (insert, delete, substitute or swap) from 5 letters, or two from 8, word by word. It goes with the closest real answer, stays apart if two are equally close, and never joins two real answers. Nothing with digits.
+- Real words are `games/shared/words.txt` (SCOWL British English; keep its licence file) and `words-extra.txt` (British words, names and brands: add any that get taken for a misspelling). If they can't be read, only one typo in answers of 6+ characters with the same first letter is allowed.
+- *Same?* The captain's phone, and no other screen, asks about pairs that might match: one is the start or end of the other (turkey, roast turkey), they sound alike (fone, phone), or they are long and one letter apart. **Same** joins them; **Different**, or pulling an answer out, stops it asking for that question.
 - Santa, Santa Claus and Father Christmas are the same answer. Never join Grandma and Grandpa, or relatives with different short names (Uncle Bob, Uncle Rob).
-- Must match: Mince pies / mince pie, The Beatles / beatles, ice-cream / icecream, seven / 7, brocoli / broccoli.
-- Must not match: horse / house, goose / moose, 1990 / 1991, cat / hat.
-- Other synonyms (telly / TV) are left to the captain.
+- Must match: telly / TV, gravey / gravy, Mince pies / mince pie, The Beatles / beatles, ice-cream / icecream, seven / 7, brocoli / broccoli.
+- Must not match: horse / house, goose / moose, 1990 / 1991, cat / hat, boots / books.
 
 **Questions** (`questions.txt`, at least 120, about a third Christmas themed). A good one has several plausible answers and one or two likely favourites. No trivia with a correct answer, and nothing likely to embarrass a guest. Suitable for ages 8 and up. For tone: "Name something you'd find at the back of a kitchen drawer." "Which vegetable would make the worst pet?" The file is reloaded for each new game. Used questions are kept in `used.json` so they don't repeat across evenings.
 
@@ -153,7 +155,7 @@ One answer per category, all starting with the drawn letter. Settings (default f
 - **Scoring, per category:** unique 2; shared by two or more teams 1 each; blank or rejected 0. Highest total wins; ties are joint winners.
 - **Letters:** none repeats within a game. Redraw only before the round starts. `letters.txt` leaves out J, Q, U, V, X, Y and Z.
 - **Checking:** ignore case, accents, punctuation and a leading the/a/an. The first word must start with the letter; for categories marked `[first or last word]`, the last word may instead. Wrong letters are rejected automatically, but the captain can restore them. Whether an answer is real is for the room to decide.
-- **Duplicates** merge automatically only on an exact normalised match. Near matches (one typo apart, 4+ characters) are marked **Same?** and never merged automatically: Martin and Marvin are different names.
+- **Duplicates** merge automatically only on an exact normalised match. Near matches (4+ characters, and one typo apart, two from 8 characters, or sounding alike) are marked **Same?** and never merged automatically: Martin and Marvin are different names.
 - **Review:** the captain can go back and change anything until the round is confirmed. Points reach the totals only on confirming, and only once.
 - **Answering:** the TV shows who is done, never answers. The round ends early once every connected team is done; **Done** can be undone.
 
@@ -252,14 +254,14 @@ The app is the hat and the scorekeeper for **real presents** with numbered stick
 **Built-in model** (`hub/llm.js`)
 - Gemma 4 E2B (QAT, 2.6 GB, Apache 2.0) run by ik_llama.cpp's `llama-server` (MIT), CPU only. The baseline is a 4-core PC with AVX2 and no graphics card. Before changing the model or engine, compare answers and speed on one, with the games' own prompts. Phi-4 Mini was slower, gave more unusable answers and doesn't load in ik_llama.cpp.
 - It's used when the captain picks it, or when the model server is missing, has no usable model or fails a request. After a failure the server isn't tried again until a refresh.
-- It starts on the first request, never at start-up, on a free port on 127.0.0.1 (ik_llama.cpp can't reuse a fixed port for about a minute). It never gets `AI_API_KEY`. It is unloaded 10 minutes after its last request, loads again for the next one, and stops with the game.
+- It leaves at least one processor core free: using all four made answers take minutes when anything else was busy. It starts on the first request, never at start-up, on a free port on 127.0.0.1 (ik_llama.cpp can't reuse a fixed port for about a minute). It never gets `AI_API_KEY`. It is unloaded 10 minutes after its last request, loads again for the next one, and stops with the game.
 - ik_llama.cpp has no ready-made downloads, so `.github/workflows/engine.yml` builds ours, pinned to a commit, as a draft release. It runs the real model on both systems first (`scripts/check-engine.js`). `npm run get-model` downloads it and the model, both checked against SHA-256 values in `hub/llm.js`. Never commit either file.
 - Tests use `test/fake-engine.js`: they must never need the real model. `startServer` only gets a built-in model from the command line.
 
 **Playing** (`hub/ai-player.js`)
 - **Add 2 AI Teams** is offered only in the lobby, with exactly one human team connected and no AI teams seated. The server enforces this too. They count towards the minimum, carry an **AI** label on every screen, and stay if more people join.
 - An AI team gets exactly the state a phone gets and acts through `room.action`, with the same checks and scoring as a human.
-- Prompts hold only the question, or the letter and categories: never anyone's answers or drafts, including the other AI's. Each team makes its own request with its own persona and seed. Never discard an answer for matching the other AI's.
+- Prompts hold only the question, or the letter and categories: never anyone's answers or drafts, including the other AI's. Each team makes its own request with its own persona and seed. It asks for several answers and picks one at random, weighted by the persona's `picks`: small models have a favourite whoever asks, and asking for one answer made the two teams agree about half the time. Never discard an answer for matching the other AI's.
 - Every prompt starts with the same fixed text, and only the last message changes. This lets the model server reuse its prompt cache (measured: about 0.5 s instead of 15 to 50 s on a busy 35B model). Keep it that way when editing prompts.
 - Check every reply ourselves. Invalid output is retried once, then the team submits a blank.
 - Requests run one at a time, are cancelled when the phase ends, and a late reply is never used for a later question.
