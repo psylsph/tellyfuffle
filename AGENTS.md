@@ -137,7 +137,8 @@ Match the most popular answer. During `question` the TV shows who has answered, 
 **Matching** (`matching.js`). The computer makes a first pass; the captain has the final say, with merge, pull out and **Reset**, live on the TV. Join only what nobody would argue about; ask the captain about the rest.
 - *Normalise:* strip accents, case and punctuation; `&` becomes `and`; drop a leading a/an/the/my; number words become digits ("a dozen" is 12); make each word singular; remove spaces.
 - *Synonyms:* `synonyms.txt`, plus the family's own `synonyms.txt` in the data folder, reloaded for each new game. The longest phrase is swapped first, inside longer answers too.
-- *Misspellings:* two real words are never joined, however alike they look (boots, books). If one isn't a real word, allow one edit (insert, delete, substitute or swap) from 5 letters, or two from 8, word by word. It goes with the closest real answer, stays apart if two are equally close, and never joins two real answers. Nothing with digits.
+- *Misspellings:* two real words are never joined, however alike they look (boots, books). If one isn't a real word, allow one edit (insert, delete, substitute or swap) from 5 letters, or two from 8, word by word. The first letter must match, except for a single edit in words of 7+ letters. If neither is a real word, allow only one edit, from 6 letters. It goes with the closest real answer, stays apart if two are equally close, and never joins two real answers. Nothing with digits.
+- `index.js` reads the word lists and synonyms and passes them to `game.js` as `language()`, so matching stays free of I/O.
 - Real words are `games/shared/words.txt` (SCOWL British English; keep its licence file) and `words-extra.txt` (British words, names and brands: add any that get taken for a misspelling). If they can't be read, only one typo in answers of 6+ characters with the same first letter is allowed.
 - *Same?* The captain's phone, and no other screen, asks about pairs that might match: one is the start or end of the other (turkey, roast turkey), they sound alike (fone, phone), or they are long and one letter apart. **Same** joins them; **Different**, or pulling an answer out, stops it asking for that question.
 - Santa, Santa Claus and Father Christmas are the same answer. Never join Grandma and Grandpa, or relatives with different short names (Uncle Bob, Uncle Rob).
@@ -256,6 +257,7 @@ The app is the hat and the scorekeeper for **real presents** with numbered stick
 - It's used when the captain picks it, or when the model server is missing, has no usable model or fails a request. After a failure the server isn't tried again until a refresh.
 - It leaves at least one processor core free: using all four made answers take minutes when anything else was busy. It starts on the first request, never at start-up, on a free port on 127.0.0.1 (ik_llama.cpp can't reuse a fixed port for about a minute). It never gets `AI_API_KEY`. It is unloaded 10 minutes after its last request, loads again for the next one, and stops with the game.
 - ik_llama.cpp has no ready-made downloads, so `.github/workflows/engine.yml` builds ours, pinned to a commit, as a draft release. It runs the real model on both systems first (`scripts/check-engine.js`). `npm run get-model` downloads it and the model, both checked against SHA-256 values in `hub/llm.js`. Never commit either file.
+- **To change the engine:** update `IK_COMMIT` and `TAG` in the workflow, run it, publish the draft release, *then* push its checksums and tag in `ENGINE`. In the other order, `get-model` fails for everyone. Publishing needs the owner's say-so.
 - Tests use `test/fake-engine.js`: they must never need the real model. `startServer` only gets a built-in model from the command line.
 
 **Playing** (`hub/ai-player.js`)
@@ -295,11 +297,13 @@ The app is the hat and the scorekeeper for **real presents** with numbered stick
 
 `node:test`, in `test/`. Add or update tests with any rule change. These must always be covered:
 
-- Every row in the scoring and matching lists above, plus Second Helpings, eating the Sprout, a holder reaching the target, and tied leaders.
+- Every row in the scoring and matching lists above, with the word lists and without (telly / TV and gravey / gravy need them), plus Second Helpings, eating the Sprout, a holder reaching the target, and tied leaders.
 - **Privacy:** no TV or phone payload holds another team's answer while answering is open. For The Naughty List, every payload over a full game is checked, payloads after a Yes and a No are identical, and nothing reaches snapshots or logs. With Noisy Yes on, only the Yes phones get the signal.
 - Going back and confirming in Alphabet Stuffing never double-counts.
 - One More Present: the hat holds slips × players and is fair over many seeds, no payload gives away a name early, presents always add up, and repeated undo restores every earlier state exactly.
-- Captain-only actions are refused to everyone else.
+- Captain-only actions are refused to everyone else. Any human team can take over as captain mid-game without losing anything typed; AI teams and the TV can't.
+- *Same?* pairs are only in the captain's payload, and only while checking.
+- The two AI teams usually give different answers when the model's list is the same.
 - Each game played in full over HTTP or through the room, including a disconnect and reconnect.
 
 Tests can't cover phones and TVs: check changes to joining, sound or layout on a real iPhone, Android phone and TV where possible.

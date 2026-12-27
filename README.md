@@ -44,7 +44,7 @@ When exactly one team has joined, the captain's phone offers **🤖 Add 2 AI Tea
 - **Odd Sprout Out:** each AI team asks the model for a few answers most British families would give, and picks one.
 - **Alphabet Stuffing:** each asks for all twelve categories at once, picks between two answers for each, leaving blanks rather than inventing things, and every answer is checked here (it must start with the letter).
 
-They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, and pick for themselves, so they only sometimes agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI Teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: the game never waits more than 60 seconds for it.
+They only ever see the question, or the letter and categories: never anyone else's answers, not even each other's. They make separate requests with different personalities, and pick for themselves, so they only sometimes agree. They "lock in" after 5 to 20 seconds, like people. They are never captain. If more people join later they stay, and the captain can remove them in the lobby (**Remove AI Teams**). If the model is slow, broken or missing, an AI team just hands in a blank in time: with no time limit set, the game waits up to a minute for a question, or 3 minutes for a whole Alphabet Stuffing sheet. With the built-in model, a question takes a few seconds and a sheet about 20 on a 4-core PC.
 
 The button is greyed out, with the reason, until a model is ready: see AI settings below.
 
@@ -98,6 +98,8 @@ docker compose up --build        # add -d to run it in the background
 
 The terminal (or `docker compose logs`) prints the TV and phone addresses, as with `npm start`. The container restarts by itself unless you stop it (`docker compose down`). Settings, used questions and saved games live on the `party-data` volume at `/data`, so they survive rebuilds.
 
+**To update:** `git pull`, then `docker compose up -d --build`. Phones and the TV reload by themselves. It stops a game in progress, but the TV lobby then offers **Resume Last Game**, from the last scored round.
+
 It uses **host networking** on purpose: the app can reach a model server on the host's `localhost:8080`, and it sees the laptop's real Wi-Fi address for the QR code. If port 6100 is taken, it moves to the next free port, as `npm start` does; set `PORT` to choose.
 
 Settings go in the environment, or in a `.env` file next to `compose.yaml`:
@@ -110,7 +112,7 @@ Settings go in the environment, or in a `.env` file next to `compose.yaml`:
 | `AI_API_KEY` | none | API key for the model server, if it needs one (Open WebUI usually does). Never shown in the browser or the logs. |
 | `PHI4_MODEL` | none | Exact model ID to use for "Always Use Phi4", if the automatic match isn't right. |
 
-**The built-in model in Docker:** fetch it once onto the `party-data` volume with `docker compose run --rm tellyfuffle node scripts/get-model.js`. It's found there from then on.
+**The built-in model in Docker:** fetch it once onto the `party-data` volume with `docker compose run --rm tellyfuffle node scripts/get-model.js`. It's found there from then on, including after an update.
 
 **Without host networking** (macOS, Windows, or if you'd rather keep the container on a bridge network), publish the port, point the app at the host through `host.docker.internal`, and tell it the laptop's Wi-Fi address for the QR code, because inside a bridge network it can't see it:
 
@@ -212,7 +214,9 @@ Questions live in `games/odd-sprout-out/questions.txt`, one per line, with `#` f
 
 Questions already asked are remembered in `data/used.json` so they don't repeat across evenings; when every question has been used the list starts again. Delete that file to reset it.
 
-Different ways to say the same thing are in `games/odd-sprout-out/synonyms.txt`, one answer per line: `telly = tv = television`. For your family's own words, make a `synonyms.txt` in the data folder in the same format. Both are read again for each new game. If a real word or name is wrongly taken for a misspelling, add it to `games/shared/words-extra.txt` and restart.
+Different ways to say the same thing are in `games/odd-sprout-out/synonyms.txt`, one answer per line: `telly = tv = television`. For your family's own words, make a `synonyms.txt` in the data folder in the same format. In Docker, copy it in with `docker compose cp synonyms.txt tellyfuffle:/data/`. Both are read again for each new game.
+
+Misspellings are spotted with a list of about 73,000 real words, names and brands: two real words, such as "boots" and "books", are never joined. If a real word or name is wrongly taken for a misspelling, add it to `games/shared/words-extra.txt` and restart (in Docker, rebuild).
 
 ## If something goes wrong
 
@@ -227,7 +231,11 @@ Different ways to say the same thing are in `games/odd-sprout-out/synonyms.txt`,
 
 **A phone was swapped or its browser cleared.** Join again with exactly the same team name: you take the team over, pies and all (only while the old phone is disconnected).
 
-**The captain's phone dies.** After 20 seconds the captain role passes to the team that has been in the game longest.
+**The captain's phone dies, or the captain wanders off.** Anyone can tap **Become Captain** at the bottom of their phone. If the phone has disconnected, after 20 seconds the captain role passes to the team that has been in the game longest.
+
+**The computer joined two different answers, or missed two that match.** The captain can put it right before serving the pies: **Pull Out** splits an answer off, and tapping one group then another joins them. To stop it happening again, see [Questions](#questions).
+
+**AI teams hand in blanks, or can't be added.** The captain's **⚙ AI Settings** says what's wrong, and **Test** tries the model. If there's no model server, run `npm run get-model` once while online. If answers are slow, close anything else that's working the processor hard.
 
 **The laptop or server restarted.** A snapshot is saved after every scored round. Within 12 hours, the TV lobby offers **Resume Last Game**; phones reconnect by themselves.
 
@@ -240,9 +248,9 @@ server.js                  HTTP, SSE, static files, LAN address
 hub/room.js                teams, captain, connections, active game
 games/index.js             game registry
 games/odd-sprout-out/
-  index.js                 module entry: wires the question file to the game
+  index.js                 module entry: wires the questions, synonyms and word list to the game
   game.js                  rules and phases, no I/O
-  matching.js              answer normalising and grouping, pure
+  matching.js              answer normalising, grouping and "Same?" suggestions, pure
   deck.js                  questions.txt and used.json
   questions.txt            one question per line, # for comments, ## for sections
   synonyms.txt             answers that mean the same, such as telly = tv
@@ -261,12 +269,20 @@ games/naughty-list/
   tv.js  phone.js client.css
   client-adult.js/.css     the optional pack's screens: served only when it is set up
 hub/adult.js               finds the optional content pack
-games/shared/text.js       answer normalising shared by both games
-public/js/hub-ui.js        lobby pieces shared by games (game picker, rename)
+games/shared/
+  text.js                  answer normalising and edit distance, shared by both games
+  language.js              what counts as a misspelling, and what sounds alike, pure
+  load-words.js            reads the word lists once
+  words.txt                British English word list (SCOWL: see words-LICENSE.txt)
+  words-extra.txt          names, brands and British words the list lacks
+public/js/hub-ui.js        lobby pieces shared by games (game picker, rename, remove a team, AI settings)
+public/js/phone-shell.js   phone page: joining, reconnecting, Become Captain
 hub/ai.js                  model server connection: probing, model choice, settings.json, queue
 hub/ai-player.js           plays for an AI team: timing, cancelling, retries; games supply bots.turn
 hub/llm.js                 the built-in model: finds, starts and stops it
 scripts/get-model.js       downloads the built-in model and the program that runs it
+scripts/check-engine.js    tries that program with the real model, before it's released
+.github/workflows/         engine.yml builds that program for Linux and Windows
 public/                    index.html (TV), join.html (phone), js, css, fonts
 test/
 data/                      settings.json, snapshot.json and used.json (created at runtime)
@@ -282,6 +298,7 @@ models/                    downloaded model files (not in git)
 
 - **Code:** GNU Affero General Public License v3.0 or later: see [LICENSE](LICENSE). You may use, change and even sell it, but you must share your source, including for hosted versions.
 - **Game content** (questions, categories, statements): free for non-commercial use under CC BY-NC-SA 4.0: see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
+- **The word list** (`games/shared/words.txt`): from SCOWL, under its own licence: see `games/shared/words-LICENSE.txt`.
 - **The name "Tellyfuffle" and its logo** are not licensed: versions you change or redistribute need a different name.
 - **Fonts:** the SIL Open Font License (see `public/fonts/`).
 
